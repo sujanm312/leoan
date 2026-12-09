@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
+import { convertGtsToGlb } from './gtsToGlb.js';
 
 const isVideo = (u = '') => /\.(mp4|webm|mov)$/i.test(u);
 const kb = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
@@ -19,9 +20,14 @@ export default function MediaPicker({ accept = '', onPick, onPickMany, onClose, 
   const upload = async (list) => {
     setBusy(true); setErr('');
     if (list.some((f) => f.type.startsWith('video'))) setErr('Optimising the video for the web — this can take a minute…');
+    else if (list.some((f) => /\.gts$/i.test(f.name))) setErr('Converting .gts 3D file to .glb…');
     try {
       const done = [];
-      for (const f of list) done.push(await api.upload(f));
+      for (const raw of list) {
+        const file = /\.gts$/i.test(raw.name) ? await convertGtsToGlb(raw) : raw;
+        done.push(await api.upload(file));
+      }
+      setErr('');
       await load();
       if (!manage && done.length === 1) onPick?.(done[0].url, done[0]);
       else if (!manage && done.length > 1 && onPickMany) onPickMany(done.map((d) => d.url));

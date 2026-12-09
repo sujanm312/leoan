@@ -181,7 +181,7 @@ function ModelEditor({ p, set }) {
   if (!m) {
     return (
       <div>
-        <p className="f-help">Add a GLB 3D model to show an interactive 360° view as the first gallery item. The metal colour follows the chosen finish.</p>
+        <p className="f-help">Add a GLB, glTF, or GTS 3D model to show an interactive 360° view as the first gallery item. GTS files convert to GLB automatically on upload, and the metal colour follows the chosen finish.</p>
         <button className="a-btn" onClick={() => set({ ...p, model3d: { url: '', material: 'metal', colourBy: colourOpt?.name || '', colours: Object.fromEntries((colourOpt?.values || []).map((v) => [v.value, hexToRgb(v.hex)])), environment: '/uploads/products/leon-3d-gold-studio.png', exposure: 1.4, roughness: 0.14, switchBy: '', byValue: {} } })}>+ Add 3D model</button>
       </div>
     );
@@ -189,7 +189,7 @@ function ModelEditor({ p, set }) {
   return (
     <div className="fields">
       <div className="f">
-        <label className="f-label">Main model (.glb)</label>
+        <label className="f-label">Main model (.glb / .gts)</label>
         <div className="f-row">
           <input className="f-input" value={m.url} onChange={(e) => upd({ url: e.target.value })} />
           <button className="a-btn" onClick={() => setPickFor('main')}>Choose / Upload</button>
@@ -236,7 +236,7 @@ function ModelEditor({ p, set }) {
       />
       <button className="a-btn a-btn--ghost danger" onClick={() => set({ ...p, model3d: null })}>Remove 3D model</button>
       {pickFor && (
-        <MediaPicker accept=".glb,.gltf" onClose={() => setPickFor(null)} onPick={(url) => {
+        <MediaPicker accept=".glb,.gltf,.gts" onClose={() => setPickFor(null)} onPick={(url) => {
           if (pickFor === 'main') upd({ url }); else upd({ byValue: { ...m.byValue, [pickFor]: url } });
           setPickFor(null);
         }} />
