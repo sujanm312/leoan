@@ -3,6 +3,12 @@ name = "leon-store"
 main = "src/index.js"
 compatibility_date = "2026-05-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+routes = [
+  { pattern = "leonrare.com", custom_domain = true },
+  { pattern = "www.leonrare.com", custom_domain = true },
+]
 
 [assets]
 directory = "./public"
