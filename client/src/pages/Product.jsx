@@ -4,6 +4,7 @@ import { api } from '../lib/api.js';
 import SiteLayout, { useSite, useSettings } from '../components/SiteLayout.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import Spin360 from '../components/Spin360.jsx';
+import Photo360 from '../components/Photo360.jsx';
 import SizeGuide, { guideFor } from '../components/SizeGuide.jsx';
 import { IconClose, IconCube, IconChevron } from '../components/Icons.jsx';
 import { sized, srcSet } from '../lib/img.js';
@@ -114,7 +115,9 @@ export default function Product() {
       setData(d);
       setSel(initialSelection(p, params));
       const has360 = (p.spin360?.frames?.length || 0) >= 8;
-      setActive((p.model3d?.url || has360) && (window.__SETTINGS__?.productPage?.show3dFirst ?? true) ? -1 : 0);
+      const hasAnyStage = !!(p.model3d?.url || has360 || p.media?.length);
+      const showFirst = settings?.productPage?.show3dFirst ?? window.__SETTINGS__?.productPage?.show3dFirst ?? true;
+      setActive(hasAnyStage && showFirst ? -1 : 0);
       document.title = `${p.name} — LEON`;
       track('ViewContent', { content_ids: [p.id], content_name: p.name, content_type: 'product', value: p.price, currency: 'INR' });
       // recently viewed (Cartier feature)
@@ -144,7 +147,8 @@ export default function Product() {
   const has3d = !!p?.model3d?.url;
   const frames = p?.spin360?.frames || [];
   const has360 = frames.length >= 8;
-  const hasStage = has3d || has360;
+  const hasPhoto360 = !has3d && !has360 && images.length > 0;
+  const hasStage = has3d || has360 || hasPhoto360;
   const colourOpt = p?.options.find((o) => o.type === 'colour');
   const chipOpts = p?.options.filter((o) => o.type !== 'colour') || [];
   const liked = p && wish.includes(p.slug);
@@ -229,7 +233,7 @@ export default function Product() {
                     <Suspense fallback={<div className="v3d"><div className="v3d__loading"><span /></div></div>}>
                       <Viewer3D model={p.model3d} options={sel} />
                     </Suspense>
-                  ) : <Spin360 frames={frames} />
+                  ) : has360 ? <Spin360 frames={frames} /> : <Photo360 src={images[0].url} alt={images[0].alt || p.name} />
                 ) : images.length ? (
                   <div className={`pd-track ${swipe.dragging ? 'is-dragging' : ''}`} {...swipe.handlers}
                     style={{ transform: `translate3d(calc(${-Math.max(0, active) * 100}% + ${swipe.dx}px),0,0)` }}>

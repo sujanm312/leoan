@@ -5,7 +5,7 @@
 @keyframes stageIn { from { opacity: 0; } }
 .stage__3d { position: absolute; inset: 0; cursor: grab; }
 .stage__3d:active { cursor: grabbing; }
-.stage__badge { position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 20px; background: rgba(255,255,255,.9); font: 500 10px/1 var(--f-brand); letter-spacing: .2em; }
+.stage__badge { position: absolute; left: 16px; top: 16px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 20px; background: rgba(255,255,255,.9); font: 500 10px/1 var(--f-brand); letter-spacing: .2em; }
 .stage__nav { position: absolute; top: 50%; z-index: 3; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.85); font: 300 28px/1 var(--f-serif); color: var(--ink); display: grid; place-items: center; opacity: 0; transition: opacity .3s, background .3s; }
 .stage:hover .stage__nav { opacity: 1; }
 .stage__nav:hover { background: #fff; }

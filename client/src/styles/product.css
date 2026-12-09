@@ -37,6 +37,19 @@
 .spin__load { position: absolute; left: 20%; right: 20%; bottom: 46px; height: 2px; background: rgba(0,0,0,.08); }
 .spin__load span { display: block; height: 100%; background: var(--ink); transition: width .2s; }
 
+/* 360 lead-photo interactive viewer */
+.p360 { position: absolute; inset: 0; z-index: 1; perspective: 1200px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; overflow: hidden; display: grid; place-items: center; }
+.p360.is-dragging { cursor: grabbing; }
+.p360__stage { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.p360__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, transparent 98%); mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, transparent 98%); }
+.p360__face--front { transform: rotateY(0deg) translateZ(1px); }
+.p360__face--back { transform: rotateY(180deg) translateZ(1px) scaleX(-1); }
+.p360__face img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.p360__sheen { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; }
+.p360__controls { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: flex; gap: 6px; }
+.p360__controls button { min-width: 38px; height: 30px; padding: 0 10px; border-radius: 16px; background: rgba(255,255,255,.88); color: var(--ink); font: 500 10px/1 var(--f-brand); letter-spacing: .1em; box-shadow: 0 4px 14px rgba(0,0,0,.08); transition: background .2s; }
+.p360__controls button:hover { background: #fff; }
+
 /* details */
 .pd-info { display: flex; flex-direction: column; padding-top: 6px; }
 .pd-title { margin: 0 0 18px; font: 600 22px/1.25 var(--f-brand); letter-spacing: .06em; text-transform: uppercase; color: #1f2124; }
