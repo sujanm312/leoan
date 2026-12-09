@@ -101,7 +101,6 @@ export default function Product() {
   const [modal, setModal] = useState('');
   const [more, setMore] = useState(false);
   const [details, setDetails] = useState(false);
-  const [timeline, setTimeline] = useState(false);
   const [openAcc, setOpenAcc] = useState(-1);
   const [shared, setShared] = useState('');
   const [recent, setRecent] = useState([]);
@@ -158,9 +157,17 @@ export default function Product() {
   const sizeGuide = sizeOpt ? guideFor(pp.sizeGuides, p) : null;
   const ref = shownVariant?.sku || p?.specs?.find((s) => /code/i.test(s.label))?.value;
 
-  const choose = (name, value) => {
+  const colourThumb = (val) => {
+    if (!p || !colourOpt) return '';
+    const m = p.media.find((x) => x.tags?.[colourOpt.name] === val && Object.entries(sel).every(([k, sVal]) => k === colourOpt.name || !sVal || !x.tags?.[k] || x.tags[k] === sVal))
+      || p.media.find((x) => x.tags?.[colourOpt.name] === val)
+      || p.media[0];
+    return m?.url || '';
+  };
+
+  const choose = (name, value, showPhoto = false) => {
     setSel({ ...sel, [name]: value }); setWarn('');
-    setActive((a) => (a === -1 ? -1 : 0));
+    setActive((a) => (showPhoto ? 0 : a === -1 ? -1 : 0));
     const q = new URLSearchParams(params); q.set(name.toLowerCase(), value); setParams(q, { replace: true });
   };
   const step = (d) => {
@@ -287,10 +294,19 @@ export default function Product() {
                   <button className="pd-details__toggle" onClick={() => setDetails(!details)} aria-expanded={details}><span className="pd-plus" />Product details</button>
                   {colourOpt && (
                     <div className="pd-dots" role="radiogroup" aria-label={colourOpt.name}>
-                      {colourOpt.values.map((v) => (
-                        <button key={v.value} role="radio" aria-checked={sel[colourOpt.name] === v.value} title={v.value}
-                          className={`pd-dot ${sel[colourOpt.name] === v.value ? 'on' : ''}`} style={{ '--c': v.hex }} onClick={() => choose(colourOpt.name, v.value)} />
-                      ))}
+                      {colourOpt.values.map((v) => {
+                        const thumb = colourThumb(v.value);
+                        const on = sel[colourOpt.name] === v.value;
+                        return thumb ? (
+                          <button key={v.value} type="button" role="radio" aria-checked={on} title={v.value} aria-label={v.value}
+                            className={`pd-swatch ${on ? 'on' : ''}`} onClick={() => choose(colourOpt.name, v.value, true)}>
+                            <img src={sized(thumb, 480)} alt={v.value} />
+                          </button>
+                        ) : (
+                          <button key={v.value} type="button" role="radio" aria-checked={on} title={v.value} aria-label={v.value}
+                            className={`pd-dot ${on ? 'on' : ''}`} style={{ '--c': v.hex }} onClick={() => choose(colourOpt.name, v.value, true)} />
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -320,15 +336,6 @@ export default function Product() {
               <p className="pd-price">{money(shownPrice, shownVariant?.prices)}{p.compareAt > price && <s>{money(p.compareAt)}</s>}</p>
 
               {chips}
-
-              {timelineAcc && (
-                <div className={`pd-time ${timeline ? 'is-open' : ''}`}>
-                  <button className="pd-time__head" onClick={() => setTimeline(!timeline)} aria-expanded={timeline}>
-                    <Icon.clock /><span>{timelineAcc.title}</span><em>{pp.deliveryTag}</em><span className="pd-plus" />
-                  </button>
-                  <div className="pd-time__body"><div>{timelineAcc.text.split('\n').map((t, k) => <p key={k}>{t}</p>)}</div></div>
-                </div>
-              )}
 
               {warn && <p className="pdp__warn" role="alert">{warn}</p>}
               <div className="pd-buy">

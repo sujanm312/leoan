@@ -48,7 +48,7 @@ img { -webkit-user-drag: none; }
   .ftr__col.is-open .ftr__links { grid-template-rows: 1fr; }
   .ftr__links > div { overflow: hidden; }
   .ftr__col.is-open .ftr__links > div { padding-bottom: 20px; }
-  .ftr__col a { font-size: 17px; padding: 4px 0; }
+  .ftr__col a, .ftr__links button { font-size: 17px; padding: 4px 0; }
   .ftr__col--social { border: 0; padding-top: 24px; }
   .ftr__col--social h4 span { padding-bottom: 16px; }
   .ftr__social { gap: 12px; }

@@ -293,6 +293,10 @@ export const defaultHome = {
           {
             "label": "Our Products",
             "link": "/shop"
+          },
+          {
+            "label": "Delivery & Timeline",
+            "link": "#delivery-timeline"
           }
         ]
       },

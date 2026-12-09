@@ -86,7 +86,7 @@ export default function SiteLayout({ site, overHero = false, children }) {
     <div className="site" style={style}>
       <Header data={site.header} overHero={overHero} freeAbove={settings?.shipping?.freeAbove} />
       <main>{children}</main>
-      <Footer data={site.footer} />
+      <Footer data={site.footer} settings={settings} />
       <OfferPopup offer={settings?.offerPopup} />
       <ChatWidget chat={settings?.chat} />
       <LoginPrompt />
