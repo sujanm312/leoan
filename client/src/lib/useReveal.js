@@ -12,7 +12,7 @@ export function useReveal(deps = []) {
       (entries) => entries.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
       }),
-      { threshold: 0.05, rootMargin: '0px 0px -4% 0px' }
+      { threshold: 0.01, rootMargin: '0px 0px 40px 0px' }
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();

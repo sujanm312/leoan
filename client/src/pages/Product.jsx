@@ -129,7 +129,7 @@ export default function Product() {
     }).catch((e) => setErr(e.status === 404 ? 'notfound' : e.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
-  useReveal([data]);
+  useReveal([data, recent]);
 
   const p = data?.product;
   const images = useMemo(() => {
