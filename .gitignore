@@ -1,3 +1,9 @@
 node_modules
 dist
 server/.env
+
+# store data lives in MySQL / Cloudflare D1 — never in git (customer details, admin login, keys)
+server/data/
+*.sql
+.wrangler
+worker/.dev.vars
