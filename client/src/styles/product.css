@@ -11,7 +11,7 @@
 .pd-track { position: absolute; inset: 0; display: flex; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; transition: transform .45s cubic-bezier(.22,.61,.36,1); will-change: transform; }
 .pd-track.is-dragging { transition: none; cursor: grabbing; }
 .pd-stage__img { position: relative; flex: 0 0 100%; width: 100%; height: 100%; padding: 0; cursor: inherit; display: block; }
-.pd-stage__img img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.pd-stage__img img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .pd-dots-pager { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 6px; pointer-events: none; z-index: 2; }
 .pd-dots-pager i { width: 6px; height: 6px; border-radius: 50%; background: rgba(31,33,36,.22); transition: background .3s, transform .3s; }
 .pd-dots-pager i.on { background: #143f1b; transform: scale(1.2); }
@@ -44,7 +44,7 @@
 .p360__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; -webkit-mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, transparent 98%); mask-image: radial-gradient(ellipse 88% 88% at 50% 50%, #000 68%, transparent 98%); }
 .p360__face--front { transform: rotateY(0deg) translateZ(1px); }
 .p360__face--back { transform: rotateY(180deg) translateZ(1px) scaleX(-1); }
-.p360__face img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.p360__face img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
 .p360__sheen { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; }
 .p360__controls { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: flex; gap: 6px; }
 .p360__controls button { min-width: 38px; height: 30px; padding: 0 10px; border-radius: 16px; background: rgba(255,255,255,.88); color: var(--ink); font: 500 10px/1 var(--f-brand); letter-spacing: .1em; box-shadow: 0 4px 14px rgba(0,0,0,.08); transition: background .2s; }

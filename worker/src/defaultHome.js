@@ -261,7 +261,7 @@ export const defaultHome = {
       "text": "Be the first to discover new creations, private previews and stories from the house of LEON.",
       "buttonLabel": "Subscribe",
       "image": "",
-      "eyebrow": "The LEON Letter",
+      "eyebrow": "",
       "layout": "split",
       "mobileImage": "",
       "accentImage": "/uploads/effects/leon-cub-sitting.webp",
@@ -339,6 +339,6 @@ export const defaultHome = {
       }
     ],
     "copyright": "Copyright © 2026 LEON. All rights reserved",
-    "legal": "LEON is a sole proprietorship · Domjur, Howrah, West Bengal, India"
+    "legal": "LEON is a sole proprietorship"
   }
 };

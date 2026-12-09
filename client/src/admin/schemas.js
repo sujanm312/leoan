@@ -127,7 +127,7 @@ export const SECTION_TYPES = {
       { key: 'text', label: 'Text', type: 'textarea' },
       { key: 'buttonLabel', label: 'Button text', type: 'text' },
     ],
-    defaults: { image: '', imageSide: 'left', eyebrow: 'The LEON Letter', title: 'Subscribe to our Newsletter', text: '', buttonLabel: 'Subscribe' },
+    defaults: { image: '', imageSide: 'left', eyebrow: '', title: 'Subscribe to our Newsletter', text: '', buttonLabel: 'Subscribe' },
   },
 };
 

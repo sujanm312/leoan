@@ -44,10 +44,10 @@
 
 .pcard { position: relative; color: var(--ink); opacity: 0; transform: translateY(30px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
 .pcard.is-in { opacity: 1; transform: none; }
-.pcard__media { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #f4f3ef; }
-.pcard__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), opacity .7s var(--ease); }
+.pcard__media { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #f1ede9; }
+.pcard__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform 1.4s var(--ease), opacity .7s var(--ease); }
 .pcard__img--hover { opacity: 0; }
-.pcard:hover .pcard__img { transform: scale(1.05); }
+.pcard:hover .pcard__img { transform: scale(1.03); }
 .pcard:hover .pcard__img--hover { opacity: 1; }
 .pcard__tags { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
 .pcard__tag { font: 500 9px/1 var(--f-brand); letter-spacing: .18em; text-transform: uppercase; padding: 6px 8px; background: rgba(255,255,255,.9); }
