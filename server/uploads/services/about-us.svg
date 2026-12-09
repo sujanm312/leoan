@@ -1,0 +1,18 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" width="1200" height="1200"><defs><radialGradient id="lsBg" cx=".5" cy=".38" r=".75"><stop offset="0" stop-color="#FBF9F5"/><stop offset=".55" stop-color="#F3F0EB"/><stop offset="1" stop-color="#E7E1D8"/></radialGradient></defs><rect width="400" height="400" fill="url(#lsBg)"/>
+        <defs>
+          <linearGradient id="lsGold2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3E1A8"/><stop offset=".45" stop-color="#C9A55C"/><stop offset="1" stop-color="#8C6A2E"/></linearGradient>
+          <linearGradient id="lsGreen2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D5527"/><stop offset="1" stop-color="#0B2610"/></linearGradient>
+          <radialGradient id="lsEnamel2" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#2A6B35"/><stop offset="1" stop-color="#0B2610"/></radialGradient>
+        </defs>
+        <ellipse cx="200" cy="330" rx="128" ry="16" fill="#000" opacity=".12"/>
+        <path d="M86 300 h228 v22 a114 14 0 0 1 -228 0z" fill="url(#lsGreen2)"/>
+        <ellipse cx="200" cy="300" rx="114" ry="14" fill="#1F5A2A"/>
+        <ellipse cx="200" cy="300" rx="114" ry="14" fill="none" stroke="url(#lsGold2)" stroke-width="2"/>
+        <!-- standing medallion (seen slightly from the side) -->
+        <ellipse cx="206" cy="196" rx="86" ry="96" fill="#8C6A2E"/>
+        <ellipse cx="200" cy="196" rx="86" ry="96" fill="url(#lsGold2)"/>
+        <ellipse cx="200" cy="196" rx="70" ry="79" fill="url(#lsEnamel2)"/>
+        <ellipse cx="200" cy="196" rx="70" ry="79" fill="none" stroke="#F3E1A8" stroke-opacity=".55" stroke-width="1.5"/>
+        <text x="200" y="232" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="104" fill="url(#lsGold2)">L</text>
+        <path d="M150 140 q50 -34 100 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+      </svg>

@@ -1,0 +1,112 @@
+/* =========================================================
+   Phones & iPhone polish (loaded last)
+   ========================================================= */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+a, button, input, select, textarea { touch-action: manipulation; }
+img { -webkit-user-drag: none; }
+
+/* footer: headings are buttons only on phones */
+.ftr__col h4 button, .ftr__col h4 span { all: unset; display: flex; justify-content: space-between; align-items: center; width: 100%; cursor: default; font: inherit; letter-spacing: inherit; }
+.ftr__chev { display: none; }
+.ftr__links > div { display: flex; flex-direction: column; gap: 12px; }
+.ftr { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Safari needs the -webkit- prefix for frosted glass */
+.shopbar { -webkit-backdrop-filter: blur(10px); }
+.hero__controls button { -webkit-backdrop-filter: blur(6px); }
+.offer { -webkit-backdrop-filter: blur(3px); }
+.co__bar { -webkit-backdrop-filter: blur(8px); }
+
+/* hover-only effects: on touch screens they would need a double tap on iPhone */
+@media (hover: none) {
+  .pcard__img--hover { display: none; }
+  .pcard:hover .pcard__img, .mega__tile:hover .mega__img img, .svc:hover .svc__img img, .thumb:hover img { transform: none; }
+  .btn::before { display: none; }
+  .btn-light:active { background: rgba(255,255,255,.15); }
+  .btn-outline-dark:active, .btn-dark:active { background: var(--primary); color: #fff; }
+  .btn::after, .chip::after, .gal__toggle::after, .svc__link::after, .pdp__advisor::after, .shine::after { display: none; }
+  .stage__nav { opacity: 1; }
+  .ig__over { display: none; }
+}
+
+@media (max-width: 767px) {
+  /* bigger tap targets in the header */
+  .hdr__icon, .hdr__burger { width: 40px; height: 40px; display: grid; place-items: center; }
+  .hdr__right { gap: 4px; margin-right: -8px; }
+  .hdr__left { margin-left: -8px; }
+
+  /* footer: Cartier-style collapsible sections */
+  .ftr { padding: 40px 20px calc(16px + env(safe-area-inset-bottom)); }
+  .ftr__cols { grid-template-columns: 1fr; gap: 0; padding-bottom: 24px; }
+  .ftr__col { gap: 0; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .ftr__col h4 { margin: 0; }
+  .ftr__col h4 button { padding: 20px 0; cursor: pointer; }
+  .ftr__chev { display: block; width: 14px; height: 14px; transition: transform .3s; }
+  .ftr__col.is-open .ftr__chev { transform: rotate(180deg); }
+  .ftr__links { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--ease); }
+  .ftr__col.is-open .ftr__links { grid-template-rows: 1fr; }
+  .ftr__links > div { overflow: hidden; }
+  .ftr__col.is-open .ftr__links > div { padding-bottom: 20px; }
+  .ftr__col a { font-size: 17px; padding: 4px 0; }
+  .ftr__col--social { border: 0; padding-top: 24px; }
+  .ftr__col--social h4 span { padding-bottom: 16px; }
+  .ftr__social { gap: 12px; }
+  .ftr__soc { width: 44px; height: 44px; }
+  .ftr__bottom { font-size: 9px; line-height: 2; padding: 18px 0 6px; }
+
+  /* iOS zooms into inputs smaller than 16px */
+  input, select, textarea, .locpick__search, .shopbar__sort select, .news__form input { font-size: 16px !important; }
+
+  /* fixed bars sit above the iPhone home indicator */
+  .stickybuy { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .locask { bottom: calc(12px + env(safe-area-inset-bottom)); padding: 16px; gap: 12px; }
+  .locask__body p { font-size: 14px; margin-bottom: 12px; }
+  .locask__icon { width: 36px; height: 36px; }
+  .mcart { padding-bottom: env(safe-area-inset-bottom); }
+  .mnav { height: 100dvh; }
+
+  /* hero text: a little smaller so it never covers the whole phone screen */
+  .stitle--hero { font-size: clamp(26px, 8vw, 34px); }
+  .ovl__ctas { margin-top: 18px; }
+  .hero { min-height: 0; height: calc(100svh - var(--hdr-h)); }
+  .banner { min-height: 0; height: 100svh; }
+
+  /* product page */
+  .pdp { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .pdp__name { font-size: 22px; }
+  .opt__vals--colour { gap: 14px; }
+  .chip { min-width: 52px; padding: 14px; }
+  .thumbs { grid-template-columns: repeat(3, 1fr); }
+  .stage { aspect-ratio: 1 / 1; }
+  .specs div { grid-template-columns: 1fr; gap: 2px; }
+
+  /* shop */
+  .shophero { padding-top: 34px; }
+  .pcard__dots { gap: 14px; }
+  .pcard__dots .dot { width: 14px; height: 14px; }
+
+  /* newsletter photo keeps its portrait shape */
+  .news--split .news__media { height: auto; aspect-ratio: 4 / 5; }
+  .news__panel { padding: 40px 20px 50px; }
+
+  /* cart & checkout */
+  .cart { padding-left: 16px; padding-right: 16px; }
+  .summary { padding: 22px 18px; }
+  .co__place { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+
+  /* offer popup fits a phone */
+  .offer { padding: 12px; align-items: end; }
+  .offer__box { max-height: calc(100svh - 24px); }
+  .offer__img { height: 34svh; }
+  .offer__title { font-size: 18px; }
+
+  /* modals */
+  .modal__box { padding: 34px 22px; max-height: 88svh; }
+  .lightbox img { max-width: 100vw; }
+}
+
+/* notch / landscape safe areas */
+@supports (padding: max(0px)) {
+  .hdr__top { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+}

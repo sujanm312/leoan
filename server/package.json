@@ -1,0 +1,17 @@
+{
+  "name": "leon-store-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "PORT=5050 node --watch --watch-path=src src/index.js",
+    "start": "NODE_ENV=production node src/index.js"
+  },
+  "dependencies": {
+    "compression": "^1.8.2",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1",
+    "mysql2": "^3.26.1",
+    "sharp": "^0.35.6"
+  }
+}

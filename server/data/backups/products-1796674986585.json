@@ -1,0 +1,1648 @@
+[
+  {
+    "id": "eon-bracelet",
+    "slug": "eon-bracelet",
+    "name": "EON Bracelet",
+    "subtitle": "Signature lock bracelet",
+    "collection": "EON",
+    "category": "bracelets",
+    "status": "active",
+    "featured": true,
+    "price": 27500,
+    "compareAt": null,
+    "shortDescription": "Crafted with a refined gold finish, EON reflects a balance of clean design and enduring craftsmanship. Its signature lock detail is made to be worn every day and treasured for generations.",
+    "description": "Every LEON creation is finished by hand and inspected before it leaves our atelier. Each piece arrives in a LEON presentation box with a certificate of authenticity.",
+    "specs": [
+      {
+        "label": "Material",
+        "value": "Brass"
+      },
+      {
+        "label": "Finish",
+        "value": "Yellow Gold, Rose Gold or Silver"
+      },
+      {
+        "label": "Width",
+        "value": "8.35 mm"
+      },
+      {
+        "label": "Product code",
+        "value": "LH-8001"
+      },
+      {
+        "label": "Warranty",
+        "value": "6-month warranty"
+      },
+      {
+        "label": "Care",
+        "value": "LEON Lifetime Care Service"
+      }
+    ],
+    "options": [
+      {
+        "name": "Colour",
+        "type": "colour",
+        "values": [
+          {
+            "value": "Yellow Gold",
+            "hex": "#D9B46A"
+          },
+          {
+            "value": "Rose Gold",
+            "hex": "#E2A68C"
+          },
+          {
+            "value": "Silver",
+            "hex": "#C9CCCF"
+          }
+        ]
+      },
+      {
+        "name": "Size",
+        "type": "chip",
+        "values": [
+          {
+            "value": "S"
+          },
+          {
+            "value": "M"
+          },
+          {
+            "value": "L"
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "eon-bracelet-0",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "S"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-YEL-S"
+      },
+      {
+        "id": "eon-bracelet-1",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "M"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-YEL-M"
+      },
+      {
+        "id": "eon-bracelet-2",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "L"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-YEL-L"
+      },
+      {
+        "id": "eon-bracelet-3",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "S"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-ROS-S"
+      },
+      {
+        "id": "eon-bracelet-4",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "M"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-ROS-M"
+      },
+      {
+        "id": "eon-bracelet-5",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "L"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-ROS-L"
+      },
+      {
+        "id": "eon-bracelet-6",
+        "options": {
+          "Colour": "Silver",
+          "Size": "S"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-SIL-S"
+      },
+      {
+        "id": "eon-bracelet-7",
+        "options": {
+          "Colour": "Silver",
+          "Size": "M"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-SIL-M"
+      },
+      {
+        "id": "eon-bracelet-8",
+        "options": {
+          "Colour": "Silver",
+          "Size": "L"
+        },
+        "price": 27500,
+        "stock": 5,
+        "sku": "LH-8001-SIL-L"
+      }
+    ],
+    "media": [
+      {
+        "url": "/uploads/products/yg1-1.webp",
+        "alt": "EON Bracelet Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/yg2-1.webp",
+        "alt": "EON Bracelet Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/yg3.webp",
+        "alt": "EON Bracelet Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/yg4.webp",
+        "alt": "EON Bracelet Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/yg5-1.webp",
+        "alt": "EON Bracelet Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/yg6-1.webp",
+        "alt": "EON Bracelet Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/yg7-1.webp",
+        "alt": "EON Bracelet Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/rg1-1.webp",
+        "alt": "EON Bracelet Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/rg2-1.webp",
+        "alt": "EON Bracelet Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/leon5.webp",
+        "alt": "EON Bracelet Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/leon4.webp",
+        "alt": "EON Bracelet Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/rg5.webp",
+        "alt": "EON Bracelet Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/rg6.webp",
+        "alt": "EON Bracelet Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/rg7.webp",
+        "alt": "EON Bracelet Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/gs1-1.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      },
+      {
+        "url": "/uploads/products/gs2-1.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      },
+      {
+        "url": "/uploads/products/gs3.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      },
+      {
+        "url": "/uploads/products/gs4.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      },
+      {
+        "url": "/uploads/products/gs5.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      },
+      {
+        "url": "/uploads/products/gs6-2.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      },
+      {
+        "url": "/uploads/products/gs7-1.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      },
+      {
+        "url": "/uploads/products/gs8-1.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      },
+      {
+        "url": "/uploads/products/gs9-1.webp",
+        "alt": "EON Bracelet Silver",
+        "tags": {
+          "Colour": "Silver"
+        }
+      }
+    ],
+    "model3d": null,
+    "createdAt": "2026-12-08T10:00:00Z"
+  },
+  {
+    "id": "eon-ring",
+    "slug": "eon-ring",
+    "name": "EON Ring",
+    "subtitle": "Sculpted band ring",
+    "collection": "EON",
+    "category": "rings",
+    "status": "active",
+    "featured": true,
+    "price": 24500,
+    "compareAt": null,
+    "shortDescription": "The LEON EON Ring features a sleek silhouette, refined geometric detailing, and a high-polish One Gram Gold finish. Designed for everyday wear, EON brings together bold character and timeless elegance in a distinctive form.\nLEON EON — Designed to be remembered.",
+    "description": "Every LEON creation is finished by hand and inspected before it leaves our atelier. Each piece arrives in a LEON presentation box with a certificate of authenticity.",
+    "specs": [
+      {
+        "label": "Material",
+        "value": "Brass"
+      },
+      {
+        "label": "Finish",
+        "value": "Yellow Gold, Rose Gold or White Gold"
+      },
+      {
+        "label": "Product code",
+        "value": "LE-EON-GD-001"
+      },
+      {
+        "label": "Warranty",
+        "value": "6-month warranty"
+      },
+      {
+        "label": "Care",
+        "value": "LEON Lifetime Care Service"
+      }
+    ],
+    "options": [
+      {
+        "name": "Colour",
+        "type": "colour",
+        "values": [
+          {
+            "value": "Yellow Gold",
+            "hex": "#D9B46A"
+          },
+          {
+            "value": "Rose Gold",
+            "hex": "#E2A68C"
+          },
+          {
+            "value": "White Gold",
+            "hex": "#DADAD6"
+          }
+        ]
+      },
+      {
+        "name": "Size",
+        "type": "chip",
+        "values": [
+          {
+            "value": "10"
+          },
+          {
+            "value": "11"
+          },
+          {
+            "value": "12"
+          },
+          {
+            "value": "13"
+          },
+          {
+            "value": "14"
+          },
+          {
+            "value": "15"
+          },
+          {
+            "value": "16"
+          },
+          {
+            "value": "17"
+          },
+          {
+            "value": "18"
+          },
+          {
+            "value": "19"
+          },
+          {
+            "value": "20"
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "eon-ring-0",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "10"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-10"
+      },
+      {
+        "id": "eon-ring-1",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "11"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-11"
+      },
+      {
+        "id": "eon-ring-2",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "12"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-12"
+      },
+      {
+        "id": "eon-ring-3",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "13"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-13"
+      },
+      {
+        "id": "eon-ring-4",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "14"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-14"
+      },
+      {
+        "id": "eon-ring-5",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "15"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-15"
+      },
+      {
+        "id": "eon-ring-6",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "16"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-16"
+      },
+      {
+        "id": "eon-ring-7",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "17"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-17"
+      },
+      {
+        "id": "eon-ring-8",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "18"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-18"
+      },
+      {
+        "id": "eon-ring-9",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "19"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-19"
+      },
+      {
+        "id": "eon-ring-10",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "20"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-YEL-20"
+      },
+      {
+        "id": "eon-ring-11",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "10"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-10"
+      },
+      {
+        "id": "eon-ring-12",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "11"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-11"
+      },
+      {
+        "id": "eon-ring-13",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "12"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-12"
+      },
+      {
+        "id": "eon-ring-14",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "13"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-13"
+      },
+      {
+        "id": "eon-ring-15",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "14"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-14"
+      },
+      {
+        "id": "eon-ring-16",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "15"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-15"
+      },
+      {
+        "id": "eon-ring-17",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "16"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-16"
+      },
+      {
+        "id": "eon-ring-18",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "17"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-17"
+      },
+      {
+        "id": "eon-ring-19",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "18"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-18"
+      },
+      {
+        "id": "eon-ring-20",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "19"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-19"
+      },
+      {
+        "id": "eon-ring-21",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "20"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-ROS-20"
+      },
+      {
+        "id": "eon-ring-22",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "10"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-10"
+      },
+      {
+        "id": "eon-ring-23",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "11"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-11"
+      },
+      {
+        "id": "eon-ring-24",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "12"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-12"
+      },
+      {
+        "id": "eon-ring-25",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "13"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-13"
+      },
+      {
+        "id": "eon-ring-26",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "14"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-14"
+      },
+      {
+        "id": "eon-ring-27",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "15"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-15"
+      },
+      {
+        "id": "eon-ring-28",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "16"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-16"
+      },
+      {
+        "id": "eon-ring-29",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "17"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-17"
+      },
+      {
+        "id": "eon-ring-30",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "18"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-18"
+      },
+      {
+        "id": "eon-ring-31",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "19"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-19"
+      },
+      {
+        "id": "eon-ring-32",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "20"
+        },
+        "price": 24500,
+        "stock": 5,
+        "sku": "LE-EON-GD-001-WHI-20"
+      }
+    ],
+    "media": [
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-12-36-01-pm-1.webp",
+        "alt": "EON Ring Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-12-29-32-pm.webp",
+        "alt": "EON Ring Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-01-25-47-pm.webp",
+        "alt": "EON Ring Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-12-54-17-pm.webp",
+        "alt": "EON Ring Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-01-03-12-pm.webp",
+        "alt": "EON Ring Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-05-30-38-pm.webp",
+        "alt": "EON Ring Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-05-19-37-pm.webp",
+        "alt": "EON Ring Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-05-27-49-pm.webp",
+        "alt": "EON Ring Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-05-32-20-pm.webp",
+        "alt": "EON Ring Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-05-38-55-pm.webp",
+        "alt": "EON Ring Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-05-43-09-pm.webp",
+        "alt": "EON Ring Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-05-49-54-pm.webp",
+        "alt": "EON Ring Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-01-45-24-pm.webp",
+        "alt": "EON Ring White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-01-42-11-pm.webp",
+        "alt": "EON Ring White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-01-43-57-pm.webp",
+        "alt": "EON Ring White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-01-48-32-pm.webp",
+        "alt": "EON Ring White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-02-04-31-pm.webp",
+        "alt": "EON Ring White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-01-54-31-pm-2.webp",
+        "alt": "EON Ring White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-6-2026-at-02-00-16-pm.webp",
+        "alt": "EON Ring White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      }
+    ],
+    "model3d": null,
+    "createdAt": "2026-12-07T10:00:00Z"
+  },
+  {
+    "id": "eon-necklace",
+    "slug": "eon-necklace",
+    "name": "EON Necklace",
+    "subtitle": "Curved silhouette necklace",
+    "collection": "EON",
+    "category": "necklaces",
+    "status": "active",
+    "featured": true,
+    "price": 45000,
+    "compareAt": null,
+    "shortDescription": "The LEON EON Necklace is a refined expression of modern luxury, featuring a sleek curved silhouette and delicate detailing. Its high-polish Yellow Gold finish creates a subtle golden shine, designed to complement both contemporary and timeless styles.\nLight, elegant, and effortlessly wearable, EON is crafted for everyday moments while making a distinctive statement.\nLEON EON — Designed to be remembered.",
+    "description": "Every LEON creation is finished by hand and inspected before it leaves our atelier. Each piece arrives in a LEON presentation box with a certificate of authenticity.",
+    "specs": [
+      {
+        "label": "Material",
+        "value": "Brass"
+      },
+      {
+        "label": "Finish",
+        "value": "Yellow Gold, Rose Gold or White Gold"
+      },
+      {
+        "label": "Product code",
+        "value": "LE-EON-NL-GD-001"
+      },
+      {
+        "label": "Warranty",
+        "value": "6-month warranty"
+      },
+      {
+        "label": "Care",
+        "value": "LEON Lifetime Care Service"
+      }
+    ],
+    "options": [
+      {
+        "name": "Colour",
+        "type": "colour",
+        "values": [
+          {
+            "value": "Yellow Gold",
+            "hex": "#D9B46A"
+          },
+          {
+            "value": "Rose Gold",
+            "hex": "#E2A68C"
+          },
+          {
+            "value": "White Gold",
+            "hex": "#DADAD6"
+          }
+        ]
+      },
+      {
+        "name": "Size",
+        "type": "chip",
+        "values": [
+          {
+            "value": "16 inch"
+          },
+          {
+            "value": "18 inch"
+          },
+          {
+            "value": "20 inch"
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "eon-necklace-0",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "16 inch"
+        },
+        "price": 45000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-YEL-16I"
+      },
+      {
+        "id": "eon-necklace-1",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "18 inch"
+        },
+        "price": 45000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-YEL-18I"
+      },
+      {
+        "id": "eon-necklace-2",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Size": "20 inch"
+        },
+        "price": 48000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-YEL-20I"
+      },
+      {
+        "id": "eon-necklace-3",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "16 inch"
+        },
+        "price": 45000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-ROS-16I"
+      },
+      {
+        "id": "eon-necklace-4",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "18 inch"
+        },
+        "price": 45000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-ROS-18I"
+      },
+      {
+        "id": "eon-necklace-5",
+        "options": {
+          "Colour": "Rose Gold",
+          "Size": "20 inch"
+        },
+        "price": 45000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-ROS-20I"
+      },
+      {
+        "id": "eon-necklace-6",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "16 inch"
+        },
+        "price": 45000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-WHI-16I"
+      },
+      {
+        "id": "eon-necklace-7",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "18 inch"
+        },
+        "price": 45000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-WHI-18I"
+      },
+      {
+        "id": "eon-necklace-8",
+        "options": {
+          "Colour": "White Gold",
+          "Size": "20 inch"
+        },
+        "price": 45000,
+        "stock": 5,
+        "sku": "LE-EON-NL-GD-001-WHI-20I"
+      }
+    ],
+    "media": [
+      {
+        "url": "/uploads/products/eon-necklace-yellow-gold-finish-1.webp",
+        "alt": "EON Necklace Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-yellow-gold-finish-3.webp",
+        "alt": "EON Necklace Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-yellow-gold-finish-2.webp",
+        "alt": "EON Necklace Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-yellow-gold-finish-5.webp",
+        "alt": "EON Necklace Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-yellow-gold-finish-4.webp",
+        "alt": "EON Necklace Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-rose-gold-finish-1.webp",
+        "alt": "EON Necklace Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-rose-gold-finish-3.webp",
+        "alt": "EON Necklace Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-rose-gold-finish-2.webp",
+        "alt": "EON Necklace Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-rose-gold-finish-4.webp",
+        "alt": "EON Necklace Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-rose-gold-finish-5.webp",
+        "alt": "EON Necklace Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-white-gold-finish-1.webp",
+        "alt": "EON Necklace White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-white-gold-finish-3.webp",
+        "alt": "EON Necklace White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-white-gold-finish-2.webp",
+        "alt": "EON Necklace White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-white-gold-finish-5.webp",
+        "alt": "EON Necklace White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-necklace-white-gold-finish-4.webp",
+        "alt": "EON Necklace White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      }
+    ],
+    "model3d": null,
+    "createdAt": "2026-12-06T10:00:00Z",
+    "updatedAt": "2026-12-07T20:22:55.548Z"
+  },
+  {
+    "id": "eon-earrings",
+    "slug": "eon-earrings",
+    "name": "EON Earrings",
+    "subtitle": "Geometric hoop earrings",
+    "collection": "EON",
+    "category": "earrings",
+    "status": "active",
+    "featured": true,
+    "price": 22500,
+    "compareAt": null,
+    "shortDescription": "The LEON EON Earring is a refined expression of modern luxury, featuring clean lines and signature geometric detailing. Its high-polish Yellow Gold finish creates a sophisticated shine, bringing a bold yet elegant character to any look.\nDesigned for effortless everyday wear, EON combines modern form with timeless elegance.\n&nbsp;\nLEON EON — Designed to be remembered.",
+    "description": "Every LEON creation is finished by hand and inspected before it leaves our atelier. Each piece arrives in a LEON presentation box with a certificate of authenticity.",
+    "specs": [
+      {
+        "label": "Material",
+        "value": "Brass"
+      },
+      {
+        "label": "Finish",
+        "value": "Yellow Gold, Rose Gold or White Gold"
+      },
+      {
+        "label": "Product code",
+        "value": "LE-EON-ER-GD-001"
+      },
+      {
+        "label": "Warranty",
+        "value": "6-month warranty"
+      },
+      {
+        "label": "Care",
+        "value": "LEON Lifetime Care Service"
+      }
+    ],
+    "options": [
+      {
+        "name": "Colour",
+        "type": "colour",
+        "values": [
+          {
+            "value": "Yellow Gold",
+            "hex": "#D9B46A"
+          },
+          {
+            "value": "Rose Gold",
+            "hex": "#E2A68C"
+          },
+          {
+            "value": "White Gold",
+            "hex": "#DADAD6"
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "eon-earrings-0",
+        "options": {
+          "Colour": "Yellow Gold"
+        },
+        "price": 22500,
+        "stock": 5,
+        "sku": "LE-EON-ER-GD-001-YEL"
+      },
+      {
+        "id": "eon-earrings-1",
+        "options": {
+          "Colour": "Rose Gold"
+        },
+        "price": 22500,
+        "stock": 5,
+        "sku": "LE-EON-ER-GD-001-ROS"
+      },
+      {
+        "id": "eon-earrings-2",
+        "options": {
+          "Colour": "White Gold"
+        },
+        "price": 22500,
+        "stock": 5,
+        "sku": "LE-EON-ER-GD-001-WHI"
+      }
+    ],
+    "media": [
+      {
+        "url": "/uploads/products/eon-earring-yellow-gold-finish-1.webp",
+        "alt": "EON Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/eon-earring-yellow-gold-finish.webp",
+        "alt": "EON Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-1-2.webp",
+        "alt": "EON Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-4-2.webp",
+        "alt": "EON Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-5.webp",
+        "alt": "EON Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-21-2026-at-05-05-44-pm.webp",
+        "alt": "EON Earrings Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-1.webp",
+        "alt": "EON Earrings Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-2.webp",
+        "alt": "EON Earrings Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-3.1.webp",
+        "alt": "EON Earrings Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-4.webp",
+        "alt": "EON Earrings Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/chatgpt-image-aug-21-2026-at-05-08-09-pm.webp",
+        "alt": "EON Earrings White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-3-1.webp",
+        "alt": "EON Earrings White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-1-1.webp",
+        "alt": "EON Earrings White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-2-1.webp",
+        "alt": "EON Earrings White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      },
+      {
+        "url": "/uploads/products/earing-4-1.webp",
+        "alt": "EON Earrings White Gold",
+        "tags": {
+          "Colour": "White Gold"
+        }
+      }
+    ],
+    "model3d": null,
+    "createdAt": "2026-12-05T10:00:00Z"
+  },
+  {
+    "id": "axis-earrings",
+    "slug": "axis-earrings",
+    "name": "AXIS Earrings",
+    "subtitle": "Sculpted bar earrings",
+    "collection": "AXIS",
+    "category": "earrings",
+    "status": "active",
+    "featured": false,
+    "price": 40000,
+    "compareAt": null,
+    "shortDescription": "The LEON AXIS Earring is a study in quiet architecture: a sculpted bar crowned by a single polished collar, with the LEON signature engraved along its length. Choose the clean high-polish Plain collar, or the Pavé collar set with brilliant stones that catch the light from every angle.\nMade to be worn alone or stacked, AXIS brings a modern edge to everyday elegance.\n&nbsp;\nLEON AXIS — Designed to be remembered.",
+    "description": "Every LEON creation is finished by hand and inspected before it leaves our atelier. Each piece arrives in a LEON presentation box with a certificate of authenticity.",
+    "specs": [
+      {
+        "label": "Material",
+        "value": "Brass"
+      },
+      {
+        "label": "Finish",
+        "value": "Yellow Gold, Rose Gold or White Gold"
+      },
+      {
+        "label": "Collar",
+        "value": "Plain or Pavé"
+      },
+      {
+        "label": "Length",
+        "value": "approx. 24.6 mm"
+      },
+      {
+        "label": "Product code",
+        "value": "LE-AXS-ER-001"
+      },
+      {
+        "label": "Warranty",
+        "value": "6-month warranty"
+      },
+      {
+        "label": "Care",
+        "value": "LEON Lifetime Care Service"
+      }
+    ],
+    "options": [
+      {
+        "name": "Colour",
+        "type": "colour",
+        "values": [
+          {
+            "value": "Yellow Gold",
+            "hex": "#D9B46A"
+          },
+          {
+            "value": "Rose Gold",
+            "hex": "#E2A68C"
+          },
+          {
+            "value": "White Gold",
+            "hex": "#DADAD6"
+          }
+        ]
+      },
+      {
+        "name": "Style",
+        "type": "chip",
+        "values": [
+          {
+            "value": "Plain"
+          },
+          {
+            "value": "Pavé"
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "axis-earrings-0",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Style": "Plain"
+        },
+        "price": 40000,
+        "stock": 5,
+        "sku": "LE-AXS-ER-001-YEL-PLA"
+      },
+      {
+        "id": "axis-earrings-1",
+        "options": {
+          "Colour": "Yellow Gold",
+          "Style": "Pavé"
+        },
+        "price": 40000,
+        "stock": 5,
+        "sku": "LE-AXS-ER-001-YEL-PAV"
+      },
+      {
+        "id": "axis-earrings-2",
+        "options": {
+          "Colour": "Rose Gold",
+          "Style": "Plain"
+        },
+        "price": 40000,
+        "stock": 5,
+        "sku": "LE-AXS-ER-001-ROS-PLA"
+      },
+      {
+        "id": "axis-earrings-3",
+        "options": {
+          "Colour": "Rose Gold",
+          "Style": "Pavé"
+        },
+        "price": 40000,
+        "stock": 5,
+        "sku": "LE-AXS-ER-001-ROS-PAV"
+      },
+      {
+        "id": "axis-earrings-4",
+        "options": {
+          "Colour": "White Gold",
+          "Style": "Plain"
+        },
+        "price": 40000,
+        "stock": 5,
+        "sku": "LE-AXS-ER-001-WHI-PLA"
+      },
+      {
+        "id": "axis-earrings-5",
+        "options": {
+          "Colour": "White Gold",
+          "Style": "Pavé"
+        },
+        "price": 40000,
+        "stock": 5,
+        "sku": "LE-AXS-ER-001-WHI-PAV"
+      }
+    ],
+    "media": [
+      {
+        "url": "/uploads/products/leon-axis-earring-plain-yellow-gold-hero-18k.webp",
+        "alt": "AXIS Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold",
+          "Style": "Plain"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-plain-yellow-gold-side-18k.webp",
+        "alt": "AXIS Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold",
+          "Style": "Plain"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-plain-yellow-gold-top-18k.webp",
+        "alt": "AXIS Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold",
+          "Style": "Plain"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-plain-yellow-gold-back-18k.webp",
+        "alt": "AXIS Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold",
+          "Style": "Plain"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-pave-yellow-gold-hero-18k.webp",
+        "alt": "AXIS Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold",
+          "Style": "Pavé"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-pave-yellow-gold-side-18k.webp",
+        "alt": "AXIS Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold",
+          "Style": "Pavé"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-pave-yellow-gold-top-18k.webp",
+        "alt": "AXIS Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold",
+          "Style": "Pavé"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-pave-yellow-gold-back-18k.webp",
+        "alt": "AXIS Earrings Yellow Gold",
+        "tags": {
+          "Colour": "Yellow Gold",
+          "Style": "Pavé"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-plain-rose-gold-hero-18k.webp",
+        "alt": "AXIS Earrings Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold",
+          "Style": "Plain"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-plain-rose-gold-side-18k.webp",
+        "alt": "AXIS Earrings Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold",
+          "Style": "Plain"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-pave-rose-gold-hero-18k.webp",
+        "alt": "AXIS Earrings Rose Gold",
+        "tags": {
+          "Colour": "Rose Gold",
+          "Style": "Pavé"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-plain-white-gold-hero-18k.webp",
+        "alt": "AXIS Earrings White Gold",
+        "tags": {
+          "Colour": "White Gold",
+          "Style": "Plain"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-plain-white-gold-side-18k.webp",
+        "alt": "AXIS Earrings White Gold",
+        "tags": {
+          "Colour": "White Gold",
+          "Style": "Plain"
+        }
+      },
+      {
+        "url": "/uploads/products/leon-axis-earring-pave-white-gold-hero-18k.webp",
+        "alt": "AXIS Earrings White Gold",
+        "tags": {
+          "Colour": "White Gold",
+          "Style": "Pavé"
+        }
+      }
+    ],
+    "model3d": {
+      "url": "/uploads/products/axis-plain.glb",
+      "switchBy": "Style",
+      "byValue": {
+        "Plain": "/uploads/products/axis-plain.glb",
+        "Pavé": "/uploads/products/axis-pave.glb"
+      },
+      "colourBy": "Colour",
+      "colours": {
+        "Yellow Gold": [
+          1,
+          0.74,
+          0.3
+        ],
+        "Rose Gold": [
+          0.98,
+          0.64,
+          0.5
+        ],
+        "White Gold": [
+          0.86,
+          0.85,
+          0.81
+        ]
+      },
+      "material": "metal",
+      "environment": "/uploads/products/leon-3d-gold-studio.png",
+      "exposure": 1.4,
+      "roughness": 0.14
+    },
+    "createdAt": "2026-12-04T10:00:00Z"
+  }
+]

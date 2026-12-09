@@ -1,0 +1,53 @@
+// Puts together what Cloudflare serves as static files:
+//   public/            ← the built React site (client/dist)
+//   public/uploads/    ← every photo, video and 3D model that came with the site
+//   public/uploads/_w/<width>/<file>.webp  ← the ready-made smaller sizes (made by the Node server earlier)
+// and writes src/builtin-media.json (the list shown in Admin → Media library).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(here, '..');
+const DIST = path.resolve(ROOT, '..', 'client', 'dist');
+const UPLOADS = path.resolve(ROOT, '..', 'server', 'uploads');
+const OUT = path.join(ROOT, 'public');
+const LIMIT = 25 * 1024 * 1024;
+
+if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('Build the site first: npm --prefix ../client run build');
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync(DIST, OUT, { recursive: true });
+
+const media = [];
+const copy = (from, to) => {
+  const size = fs.statSync(from).size;
+  if (size > LIMIT) { console.warn(`skipped (over 25 MB): ${from}`); return false; }
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  fs.copyFileSync(from, to);
+  return true;
+};
+const walk = (dir, prefix = '') => {
+  for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (f.name.startsWith('.')) continue;
+    const full = path.join(dir, f.name);
+    if (f.isDirectory()) { walk(full, `${prefix}${f.name}/`); continue; }
+    if (copy(full, path.join(OUT, 'uploads', prefix + f.name))) {
+      const st = fs.statSync(full);
+      media.push({ name: prefix + f.name, size: st.size, mtime: Math.round(st.mtimeMs) });
+    }
+  }
+};
+walk(UPLOADS);
+
+let sizes = 0;
+const cache = path.join(UPLOADS, '.cache');
+if (fs.existsSync(cache)) {
+  for (const f of fs.readdirSync(cache)) {
+    const m = f.match(/^(.+)\.(\d+)\.webp$/);
+    if (!m) continue;
+    const rel = m[1].replace(/__/g, '/');
+    if (copy(path.join(cache, f), path.join(OUT, 'uploads', '_w', m[2], `${rel}.webp`))) sizes++;
+  }
+}
+fs.writeFileSync(path.join(ROOT, 'src', 'builtin-media.json'), JSON.stringify(media));
+console.log(`public/ ready: site + ${media.length} media files + ${sizes} ready-made sizes`);

@@ -1,0 +1,16 @@
+{
+  "name": "leon-store-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-public.mjs",
+    "dev": "npm run build && wrangler dev --port 8790",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "hono": "^4.13.24"
+  },
+  "devDependencies": {
+    "wrangler": "^4.86.0"
+  }
+}
