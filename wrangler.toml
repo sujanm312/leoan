@@ -1,0 +1,23 @@
+# LEON store on Cloudflare — Worker (API + site), D1 (database), KV (admin uploads), static assets (site + built-in photos)
+name = "leon-store"
+main = "worker/src/index.js"
+compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./worker/public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "leon-store"
+database_id = "e73802cf-0b38-4842-b6a5-b22ab7804d58"
+migrations_dir = "worker/migrations"
+
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "c2e8168bd5d14da7bbdc566b788a9c68"
+
+[observability]
+enabled = true

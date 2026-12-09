@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "dev": "concurrently -n api,web -c yellow,green \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
-    "build": "([ -x client/node_modules/.bin/vite ] || npm --prefix client ci --include=dev --no-audit --no-fund) && npm --prefix client run build",
+    "build": "([ -x client/node_modules/.bin/vite ] || npm --prefix client ci --include=dev --no-audit --no-fund) && ([ -d worker/node_modules/hono ] || npm --prefix worker ci --include=dev --no-audit --no-fund) && npm --prefix client run build && npm --prefix worker run build",
+    "deploy": "npx --prefix worker wrangler deploy",
     "start": "npm --prefix server start",
     "install:all": "npm install && npm --prefix server install && npm --prefix client install"
   },

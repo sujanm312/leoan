@@ -5,16 +5,24 @@
 // and writes src/builtin-media.json (the list shown in Admin → Media library).
 import fs from 'node:fs';
 import path from 'node:path';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
-const DIST = path.resolve(ROOT, '..', 'client', 'dist');
+const REPO = path.resolve(ROOT, '..');
+const CLIENT = path.join(REPO, 'client');
+const DIST = path.join(CLIENT, 'dist');
 const UPLOADS = path.resolve(ROOT, '..', 'server', 'uploads');
 const OUT = path.join(ROOT, 'public');
 const LIMIT = 25 * 1024 * 1024;
 
-if (!fs.existsSync(path.join(DIST, 'index.html'))) throw new Error('Build the site first: npm --prefix ../client run build');
+if (!fs.existsSync(path.join(DIST, 'index.html'))) {
+  if (!fs.existsSync(path.join(CLIENT, 'node_modules', '.bin', 'vite'))) {
+    execSync('npm ci --include=dev --no-audit --no-fund', { cwd: CLIENT, stdio: 'inherit' });
+  }
+  execSync('npm run build', { cwd: CLIENT, stdio: 'inherit' });
+}
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(DIST, OUT, { recursive: true });
 
