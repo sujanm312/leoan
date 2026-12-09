@@ -899,7 +899,31 @@
         }
       }
     ],
-    "model3d": null,
+    "model3d": {
+      "url": "/uploads/products/eon-ring.glb",
+      "colourBy": "Colour",
+      "colours": {
+        "Yellow Gold": [
+          1,
+          0.74,
+          0.3
+        ],
+        "Rose Gold": [
+          0.98,
+          0.64,
+          0.5
+        ],
+        "White Gold": [
+          0.86,
+          0.85,
+          0.81
+        ]
+      },
+      "material": "metal",
+      "environment": "/uploads/products/leon-3d-gold-studio.png",
+      "exposure": 1.4,
+      "roughness": 0.14
+    },
     "createdAt": "2026-12-07T10:00:00Z",
     "badge": "",
     "type": "Band",
@@ -907,7 +931,8 @@
     "story": "",
     "spin360": {
       "frames": []
-    }
+    },
+    "updatedAt": "2026-12-09T14:40:08.154Z"
   },
   {
     "id": "eon-necklace",
