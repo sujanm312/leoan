@@ -109,7 +109,7 @@ export function menuCategories(products, categories) {
   const active = products.filter((p) => p.status === 'active');
   return categories.filter((c) => c.showInMenu !== false).map((c) => ({
     label: c.name, link: `/category/${c.slug}`,
-    tiles: active.filter((p) => p.category === c.slug).slice(0, 8).map((p) => ({ label: p.name, image: p.media[0]?.url || '', link: `/product/${p.slug}` }))
+    tiles: active.filter((p) => p.category === c.slug).map((p) => ({ label: p.name, image: p.media[0]?.url || '', link: `/product/${p.slug}` }))
       .concat(active.some((p) => p.category === c.slug) ? [] : c.image ? [{ label: c.name, image: c.image, link: `/category/${c.slug}` }] : []),
   }));
 }

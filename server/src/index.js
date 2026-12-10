@@ -623,7 +623,7 @@ const menuCategories = () => {
   return getCategories().filter((c) => c.showInMenu !== false).map((c) => ({
     label: c.name, link: `/category/${c.slug}`,
     tiles: [
-      ...products.filter((p) => p.category === c.slug).slice(0, 8).map((p) => ({ label: p.name, image: p.media[0]?.url || '', link: `/product/${p.slug}` })),
+      ...products.filter((p) => p.category === c.slug).map((p) => ({ label: p.name, image: p.media[0]?.url || '', link: `/product/${p.slug}` })),
     ].concat(products.some((p) => p.category === c.slug) ? [] : c.image ? [{ label: c.name, image: c.image, link: `/category/${c.slug}` }] : []),
   }));
 };

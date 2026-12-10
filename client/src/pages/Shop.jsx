@@ -138,7 +138,7 @@ export default function Shop() {
   const heroImg = useRef(null);
   useScrollFx(heroRef, (_p, r) => {
     const t = Math.min(1, Math.max(0, -r.top / r.height));
-    if (heroImg.current) heroImg.current.style.transform = `scale(${1.04 + t * 0.08}) translate3d(0, ${t * 8}%, 0)`;
+    if (heroImg.current) heroImg.current.style.transform = `scale(${1 + t * 0.04}) translate3d(0, ${t * 4}%, 0)`;
   }, [heroImage]);
 
   return (

@@ -40,7 +40,15 @@ function MegaPanel({ item, onClose }) {
     if (!el) return;
     setCanScroll({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
   };
-  useEffect(() => { if (row.current) row.current.scrollLeft = 0; measure(); }, [tab, item]);
+  useEffect(() => {
+    const el = row.current;
+    if (el) el.scrollLeft = 0;
+    const id = requestAnimationFrame(measure);
+    const ro = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(measure) : null;
+    if (ro && el) ro.observe(el);
+    window.addEventListener('resize', measure);
+    return () => { cancelAnimationFrame(id); ro?.disconnect(); window.removeEventListener('resize', measure); };
+  }, [tab, item, panel?.tiles?.length]);
   const scrollBy = (d) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.8, behavior: 'smooth' });
 
   return (
@@ -65,7 +73,9 @@ function MegaPanel({ item, onClose }) {
         <div className="mega__tiles" ref={row} onScroll={measure} key={tab}>
           {(panel?.tiles || []).map((t, i) => (
             <SmartLink key={i} to={t.link} className="mega__tile" onClick={onClose} style={{ animationDelay: `${i * 55}ms` }}>
-              <span className="mega__img">{t.image && <img src={sized(t.image, 480)} alt="" loading="lazy" />}</span>
+              <span className={`mega__img ${!t.image ? 'mega__img--empty' : ''}`}>
+                {t.image ? <img src={sized(t.image, 480)} alt={t.label} loading="lazy" /> : <span>LEON</span>}
+              </span>
               <span className="mega__cap">{t.label}</span>
             </SmartLink>
           ))}
