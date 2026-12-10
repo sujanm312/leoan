@@ -6,6 +6,8 @@ import Footer from './Footer.jsx';
 import OfferPopup from './OfferPopup.jsx';
 import ChatWidget from './ChatWidget.jsx';
 import LoginPrompt from './LoginPrompt.jsx';
+import CookieBanner from './CookieBanner.jsx';
+import { useConsent } from '../lib/consent.js';
 import Snow, { snowActive } from './Snow.jsx';
 import { useSmoothScroll } from '../lib/useSmoothScroll.js';
 import { initTracking, pageView } from '../lib/pixel.js';
@@ -67,7 +69,9 @@ export default function SiteLayout({ site, overHero = false, children }) {
   }, [homeOnly, openShop, settings]); // eslint-disable-line
 
   // pixel / analytics: start once settings are known, then one PageView per route
-  useEffect(() => { if (settings) { initTracking(settings); pageView(pathname); } }, [settings, pathname]);
+  // only after the visitor allows cookies
+  const consent = useConsent();
+  useEffect(() => { if (settings && consent === 'all') { initTracking(settings); pageView(pathname); } }, [settings, pathname, consent]);
 
   // new page → start at the top
   useEffect(() => {
@@ -90,6 +94,7 @@ export default function SiteLayout({ site, overHero = false, children }) {
       <OfferPopup offer={settings?.offerPopup} />
       <ChatWidget chat={settings?.chat} />
       <LoginPrompt />
+      <CookieBanner />
       <div className={`soon-note ${note ? 'is-on' : ''}`} role="status" aria-live="polite">{note}</div>
       {snowActive(theme) && <Snow density={theme.snowDensity || 'normal'} />}
     </div>

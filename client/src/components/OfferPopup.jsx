@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useConsent } from '../lib/consent.js';
 import { Link, useLocation } from 'react-router-dom';
 import { sized, srcSet } from '../lib/img.js';
 import { IconClose } from './Icons.jsx';
@@ -11,8 +12,9 @@ export default function OfferPopup({ offer }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const consent = useConsent();
   useEffect(() => {
-    if (!offer?.enabled || /^\/(checkout|cart|order|admin)/.test(pathname)) return;
+    if (!offer?.enabled || !consent || /^\/(checkout|cart|order|admin)/.test(pathname)) return;
     if (offer.pages === 'home' && pathname !== '/') return;
     // admin preview can force it open with ?offer=1
     const forced = new URLSearchParams(window.location.search).get('offer') === '1';
@@ -25,7 +27,7 @@ export default function OfferPopup({ offer }) {
     }
     const t = setTimeout(() => setOpen(true), forced ? 300 : Math.max(0, Number(offer.delaySeconds) || 0) * 1000);
     return () => clearTimeout(t);
-  }, [offer, pathname]);
+  }, [offer, pathname, consent]);
 
   useEffect(() => {
     if (!open) return;

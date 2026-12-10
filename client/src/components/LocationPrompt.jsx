@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useConsent } from '../lib/consent.js';
 import { useSettings } from './SiteLayout.jsx';
 import { useLocationState, setLocation, detectByGps, guessCountry, countryName, currencyFor } from '../lib/currency.js';
 import { IconPin, IconClose } from './Icons.jsx';
@@ -15,12 +16,13 @@ export default function LocationPrompt({ pickerOpen, onPickerClose }) {
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
 
+  const consent = useConsent();
   useEffect(() => {
-    if (!settings || loc || /^\/(admin|checkout)/.test(location.pathname)) return;
+    if (!settings || loc || !consent || /^\/(admin|checkout)/.test(location.pathname)) return;
     if (settings.location?.ask === false) { setLocation({ country: guessCountry(), source: 'guess' }); return; }
     const t = setTimeout(() => setAsk(true), 1500);
     return () => clearTimeout(t);
-  }, [settings, loc]);
+  }, [settings, loc, consent]);
 
   const allow = async () => {
     setBusy(true);

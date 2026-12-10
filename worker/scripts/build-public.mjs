@@ -58,4 +58,6 @@ if (fs.existsSync(cache)) {
   }
 }
 fs.writeFileSync(path.join(ROOT, 'src', 'builtin-media.json'), JSON.stringify(media));
+// a new id on every build: the Worker uses it in its photo cache keys, so each deploy starts with a fresh cache
+fs.writeFileSync(path.join(ROOT, 'src', 'build-info.json'), JSON.stringify({ id: Date.now().toString(36), at: new Date().toISOString() }));
 console.log(`public/ ready: site + ${media.length} media files + ${sizes} ready-made sizes`);

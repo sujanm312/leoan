@@ -8,6 +8,8 @@ workers_dev = true
 routes = [
   { pattern = "leonrare.com", custom_domain = true },
   { pattern = "www.leonrare.com", custom_domain = true },
+  # old preview address → redirected to leonrare.com (no longer served from the Mac)
+  { pattern = "leonnew.sujanmondal.com/*", zone_name = "sujanmondal.com" },
 ]
 
 [assets]

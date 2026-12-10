@@ -9,6 +9,7 @@ import {
 import { withDefaults, maskedSettings, applyAdminSettings, publicSettings } from './settings.js';
 import { defaultHome } from './defaultHome.js';
 import builtinMedia from './builtin-media.json';
+import buildInfo from './build-info.json';
 
 /*
   LEON store on Cloudflare: this Worker answers the API, serves photos/videos and the React site.
@@ -52,6 +53,16 @@ const check = (pw, stored) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 const adminOf = async (env) => (await D.getDoc(env, 'admin')) || { username: 'admin', password: hash(env.ADMIN_PASSWORD || 'change-me') };
+
+// the old preview address (and anything not leonrare.com) goes to the real site
+app.use('*', async (c, next) => {
+  const host = new URL(c.req.url).hostname;
+  if (host === 'leonnew.sujanmondal.com') {
+    const u = new URL(c.req.url);
+    return c.redirect(`https://leonrare.com${u.pathname}${u.search}`, 301);
+  }
+  return next();
+});
 
 app.onError((err, c) => {
   console.error(`${c.req.method} ${c.req.path} failed:`, err?.stack || err);
@@ -750,7 +761,9 @@ app.get('/uploads/*', async (c) => {
   const rel = decodeURIComponent(url.pathname.slice('/uploads/'.length));
   if (!rel || rel.includes('..')) return c.notFound();
   const cache = caches.default;
-  const hit = await cache.match(c.req.raw);
+  // every deploy gets its own cache key, so a new deploy never serves an old copy
+  const cacheKey = new Request(`${url.origin}${url.pathname}?${url.searchParams.toString()}&__b=${buildInfo.id}`);
+  const hit = await cache.match(cacheKey);
   if (hit) return hit;
   const w = Number(url.searchParams.get('w'));
   const raster = /\.(jpe?g|png|webp|avif)$/i.test(rel);
@@ -775,7 +788,7 @@ app.get('/uploads/*', async (c) => {
   }
   res.headers.set('Cache-Control', 'public, max-age=2592000');
   res.headers.set('Access-Control-Allow-Origin', '*');
-  c.executionCtx.waitUntil(cache.put(c.req.raw, res.clone()));
+  c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
 });
 
