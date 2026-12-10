@@ -120,7 +120,7 @@ export default function Shop() {
   };
 
   const cat = useMemo(() => cats.find((c) => c.slug === category), [cats, category]);
-  const heroImage = (category === 'bracelets' ? '/uploads/leon-banner-crafted-to-shine-v3.webp' : cat?.image) || '/uploads/leon-banner-crafted-to-shine-v3.webp';
+  const heroImage = cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp';
   const title = q ? `Results for “${q}”` : cat?.name || 'All Creations';
   const intro = cat?.intro || 'Every LEON creation is guided by timeless design, exceptional craftsmanship and the enduring beauty of simplicity.';
   useEffect(() => { document.title = `${title} — LEON`; }, [title]);
