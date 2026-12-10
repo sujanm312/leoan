@@ -823,6 +823,31 @@ app.delete('/api/media/*', requireAdmin, async (c) => {
   return c.json({ ok: true });
 });
 
+/* ---------------- admin menu badges ----------------
+   orders: new orders since the admin last opened Orders · messages: unread messages
+   customers: all customers · shoppers: new bag / wish-list adds since the admin last opened that page */
+const BADGE_SECTIONS = ['orders', 'shoppers'];
+app.get('/api/admin/badges', requireAdmin, async (c) => {
+  const seen = (await D.getDoc(c.env, 'adminSeen')) || {};
+  const since = (k) => seen[k] || '1970-01-01T00:00:00.000Z';
+  const [o, m, cu, s] = await c.env.DB.batch([
+    c.env.DB.prepare('SELECT COUNT(*) AS n FROM orders WHERE created_at > ?').bind(since('orders')),
+    c.env.DB.prepare('SELECT COUNT(*) AS n FROM messages WHERE is_read = 0'),
+    c.env.DB.prepare('SELECT COUNT(*) AS n FROM customers'),
+    c.env.DB.prepare("SELECT COUNT(*) AS n FROM activity WHERE action IN ('cart_add','wish_add') AND at > ?").bind(since('shoppers')),
+  ]);
+  const n = (r) => r.results?.[0]?.n || 0;
+  return c.json({ orders: n(o), messages: n(m), customers: n(cu), shoppers: n(s) });
+});
+app.post('/api/admin/badges/seen', requireAdmin, async (c) => {
+  const { section } = await c.req.json().catch(() => ({}));
+  if (!BADGE_SECTIONS.includes(section)) return bad(c, 400, 'Unknown section');
+  const seen = (await D.getDoc(c.env, 'adminSeen')) || {};
+  seen[section] = new Date().toISOString();
+  await D.setDoc(c.env, 'adminSeen', seen);
+  return c.json({ ok: true });
+});
+
 app.all('/api/*', (c) => bad(c, 404, 'Not found'));
 
 /* ================= the React site ================= */

@@ -387,3 +387,9 @@ textarea.f-input { resize: vertical; }
 .shp-stats + .ad-toolbar .a-seg button { white-space: nowrap; }
 .ad-quick-status { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ad-quick-status .a-btn.is-on { background: var(--a-primary, #143f1b); color: #fff; border-color: var(--a-primary, #143f1b); }
+
+/* menu count badges (new orders, unread messages, customers, new bag / wish-list adds) */
+.ad-side__group button .ad-badge { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: #c8a464; color: #102b15; font: 700 11px/1 'Lato', sans-serif; letter-spacing: 0; animation: adBadgeIn .35s ease; }
+.ad-side__group button .ad-badge--total { background: rgba(255,255,255,.14); color: rgba(255,255,255,.85); }
+.ad-side__group button .ad-badge + .ad-dot { margin-left: 6px; }
+@keyframes adBadgeIn { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }

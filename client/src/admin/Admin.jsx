@@ -53,6 +53,9 @@ const NAV = [
   ['Marketing', [['chat', 'Chat button'], ['offer', 'Offer popup'], ['marketing', 'Pixel & custom code'], ['instagram', 'Instagram']]],
   ['Settings', [['accounts', 'Customer accounts'], ['store', 'Store details'], ['security', 'Admin login'], ['media', 'Media library']]],
 ];
+// which menu items carry a count badge, and what it means
+const BADGE_OF = { orders: 'orders', messages: 'messages', customers: 'customers', shoppers: 'shoppers' };
+const BADGE_TITLE = { orders: 'New orders since you last opened Orders', messages: 'Unread messages', customers: 'Customers in total', shoppers: 'New bag & wish-list adds since you last looked' };
 const TITLES = Object.fromEntries(NAV.flatMap(([, items]) => items));
 const DESCR = {
   dashboard: 'Sales, open orders and what is left to set up.',
@@ -160,6 +163,19 @@ export default function Admin() {
   const [attempt, setAttempt] = useState(0);
   const [navOpen, setNavOpen] = useState(false);
   const frame = useRef(null);
+  // menu badges: new orders, unread messages, all customers, new bag / wish-list adds
+  const [badges, setBadges] = useState({});
+  useEffect(() => {
+    if (!authed) return undefined;
+    let stop = false;
+    const load = () => api.adminBadges().then((b) => { if (!stop) setBadges(b); }).catch(() => {});
+    // opening Orders or Bags & wish lists counts as having seen what is new there
+    if (page === 'orders' || page === 'shoppers') api.badgesSeen(page).then(load).catch(load); else load();
+    const t = setInterval(load, 60000);
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    return () => { stop = true; clearInterval(t); window.removeEventListener('focus', onFocus); };
+  }, [authed, page]);
 
   const logout = () => { setToken(''); setAuthed(false); };
   const flash = (m) => { setStatus(m); setTimeout(() => setStatus(''), 2500); };
@@ -378,6 +394,9 @@ export default function Admin() {
               {items.map(([k, label]) => (
                 <button key={k} className={page === k ? 'on' : ''} onClick={() => setPage(k)}>
                   <Icon k={k} /><span>{label}</span>
+                  {BADGE_OF[k] && badges[BADGE_OF[k]] > 0 && (
+                    <b className={`ad-badge ${k === 'customers' ? 'ad-badge--total' : ''}`} title={BADGE_TITLE[k]}>{badges[BADGE_OF[k]] > 99 ? '99+' : badges[BADGE_OF[k]]}</b>
+                  )}
                   {((k in HOME_PAGES && homeDirty) || (k in SETTINGS_PAGES && settingsDirty)) && <i className="ad-dot" title="Unsaved changes" />}
                 </button>
               ))}
