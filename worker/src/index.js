@@ -95,9 +95,20 @@ async function sendOtp(env, phone, cfg) {
   if (prev && Date.now() - prev.sent_at < 30000) throw new Error('Please wait 30 seconds before asking for a new code');
   const code = String(crypto.randomInt(100000, 1000000));
   let testMode = true;
-  if (cfg.provider === 'msg91' && cfg.apiKey && cfg.templateId) {
+  const key = String(cfg.apiKey || '').trim();
+  if (cfg.provider === 'renflair' && key && !/^x+$/i.test(key)) {
+    const r = await fetch('https://sms.renflair.in/V1.php?' + new URLSearchParams({ API: key, PHONE: p, OTP: code }));
+    const raw = await r.text();
+    let d = null;
+    try { d = JSON.parse(raw); } catch {}
+    if (!r.ok || (d?.status && !/^(success|ok|true)$/i.test(String(d.status))) || d?.error) {
+      console.error('[Renflair OTP error]', r.status, raw);
+      throw new Error(d?.message || d?.error || 'Could not send the OTP SMS');
+    }
+    testMode = false;
+  } else if (cfg.provider === 'msg91' && key && cfg.templateId) {
     const r = await fetch('https://control.msg91.com/api/v5/otp?' + new URLSearchParams({ template_id: cfg.templateId.trim(), mobile: `91${p}`, otp: code, otp_length: '6', otp_expiry: '5' }), {
-      method: 'POST', headers: { authkey: cfg.apiKey.trim(), 'Content-Type': 'application/json' }, body: '{}',
+      method: 'POST', headers: { authkey: key, 'Content-Type': 'application/json' }, body: '{}',
     });
     const d = await r.json().catch(() => null);
     if (!r.ok || d?.type === 'error') {
