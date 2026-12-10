@@ -778,7 +778,7 @@ if (fs.existsSync(CLIENT_DIST)) {
         imgPreload(d.product.media?.[0]?.url, [720, 1080, 1440, 1920], '(max-width: 1024px) 100vw, 50vw');
       }
     } else if (cm && !Object.keys(req.query).length) {
-      const q = { sort: 'recommended', limit: '12', ...(cm[1] ? { category: decodeURIComponent(cm[1]) } : {}) };
+      const q = { sort: 'recommended', limit: '15', ...(cm[1] ? { category: decodeURIComponent(cm[1]) } : {}) };
       pre[`/api/products?${new URLSearchParams(Object.entries(q).sort(([a], [b]) => a.localeCompare(b)))}`] = listProducts({ query: {} }, q);
       const cat = cm[1] && getCategories().find((c) => c.slug === cm[1]);
       imgPreload(cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp', [720, 1080, 1440, 1920], '100vw');

@@ -11,7 +11,7 @@ import { useMoney } from '../lib/useMoney.js';
 
 const SORTS = [['recommended', 'Recommended'], ['newest', 'New arrivals'], ['price-asc', 'Price low to high'], ['price-desc', 'Price high to low']];
 const GROUPS = [['badge', 'New & Must have', 'badges']];
-const PAGE = 12;
+const PAGE = 15;
 
 const getList = (params, key) => (params.get(key) || '').split(',').filter(Boolean);
 
@@ -195,7 +195,7 @@ export default function Shop() {
         )}
         <div className={`cat-grid cat-grid--${view}`}>
           {items.map((p, i) => <ProductCard key={p.id} p={p} index={i} large={view === 'feed'} />)}
-          {!data && Array.from({ length: 4 }, (_, i) => <div key={i} className="pcard pcard--skeleton"><div className="pcard__media" /><span /><span /></div>)}
+          {!data && Array.from({ length: 5 }, (_, i) => <div key={i} className="pcard pcard--skeleton"><div className="pcard__media" /><span /><span /></div>)}
         </div>
         {data && data.total > 0 && (
           <div className="cat-more">
