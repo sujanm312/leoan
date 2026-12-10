@@ -94,6 +94,11 @@ export default function Shop() {
   const sort = params.get('sort') || 'recommended';
   const view = params.get('view') || 'grid';
   const q = params.get('q') || '';
+  const urlFilters = {
+    collection: params.get('collection') || '',
+    colour: params.get('colour') || '',
+    type: params.get('type') || '',
+  };
   const sel = Object.fromEntries(GROUPS.map(([k]) => [k, getList(params, k)]));
   const [cats, setCats] = useState([]);
   const [data, setData] = useState(null);
@@ -104,7 +109,11 @@ export default function Shop() {
   const [err, setErr] = useState('');
   const money = useMoney();
 
-  const query = { category, sort, q, ...Object.fromEntries(Object.entries(sel).map(([k, v]) => [k, v.join(',')])) };
+  const query = {
+    category, sort, q,
+    ...Object.fromEntries(Object.entries(urlFilters).filter(([, v]) => v)),
+    ...Object.fromEntries(Object.entries(sel).map(([k, v]) => [k, v.join(',')])),
+  };
   const qKey = JSON.stringify(query);
 
   useEffect(() => {
@@ -125,9 +134,14 @@ export default function Shop() {
   };
 
   const cat = useMemo(() => cats.find((c) => c.slug === category), [cats, category]);
-  const heroImage = cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp';
-  const title = q ? `Results for “${q}”` : cat?.name || 'All Creations';
-  const intro = cat?.intro || 'Every LEON creation is guided by timeless design, exceptional craftsmanship and the enduring beauty of simplicity.';
+  const activeSub = useMemo(() => {
+    if (!cat?.subcategories?.length) return null;
+    const col = urlFilters.collection.toLowerCase();
+    return col ? cat.subcategories.find((s) => String(s.collection || s.name || '').toLowerCase() === col) || null : null;
+  }, [cat, urlFilters.collection]);
+  const heroImage = activeSub?.bannerImage || cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp';
+  const title = q ? `Results for “${q}”` : activeSub?.name || urlFilters.collection || cat?.name || 'All Creations';
+  const intro = activeSub?.intro || cat?.intro || 'Every LEON creation is guided by timeless design, exceptional craftsmanship and the enduring beauty of simplicity.';
   useEffect(() => { document.title = `${title} — LEON`; }, [title]);
 
   const setParam = (k, v) => { const next = new URLSearchParams(params); v ? next.set(k, v) : next.delete(k); setParams(next, { replace: true }); };

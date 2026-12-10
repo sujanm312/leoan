@@ -421,6 +421,17 @@ export const CATEGORY_FIELDS = [
       { key: 'image', label: 'Header image', type: 'media', accept: 'image/*' },
       { key: 'intro', label: 'Intro text', type: 'textarea' },
       { key: 'showInMenu', label: 'Show in menu', type: 'toggle' },
+      {
+        key: 'subcategories', label: 'Sub-categories (shown when hovering this category in Jewellery)', type: 'list', itemName: 'Sub-category',
+        fields: [
+          { key: 'name', label: 'Sub-category name (e.g. LE LIEN, Rings)', type: 'text' },
+          { key: 'collection', label: 'Product collection to open (leave empty for all in category)', type: 'text' },
+          { key: 'image', label: 'Menu card photo', type: 'media', accept: 'image/*' },
+          { key: 'bannerImage', label: 'Page banner image (optional)', type: 'media', accept: 'image/*' },
+          { key: 'intro', label: 'Page intro text (optional)', type: 'textarea' },
+        ],
+        newItem: { name: 'New sub-category', collection: '', image: '', bannerImage: '', intro: '' },
+      },
     ],
-    newItem: { name: 'New category', slug: 'new-category', image: '', intro: '', showInMenu: true } },
+    newItem: { name: 'New category', slug: 'new-category', image: '', intro: '', showInMenu: true, subcategories: [] } },
 ];

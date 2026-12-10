@@ -616,18 +616,40 @@ app.put('/api/admin/orders/:id', requireAdmin, async (req, res) => {
 const isAdmin = (req) => verify(bearer(req))?.role === 'admin';
 const visible = (req) => getProducts().filter((p) => p.status === 'active' || (req.query.preview && isAdmin(req)));
 
-app.get('/api/categories', (_req, res) => res.json(getCategories()));
-// categories marked "show in menu", each with a few product tiles, for the mega menu
+app.get('/api/categories', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json(getCategories()); });
+// categories marked "show in menu", grouped into sub-category/collection cards for the mega menu
 const menuCategories = () => {
   const products = getProducts().filter((p) => p.status === 'active');
-  return getCategories().filter((c) => c.showInMenu !== false).map((c) => ({
-    label: c.name, link: `/category/${c.slug}`,
-    tiles: [
-      ...products.filter((p) => p.category === c.slug).map((p) => ({ label: p.name, image: p.media[0]?.url || '', link: `/product/${p.slug}` })),
-    ].concat(products.some((p) => p.category === c.slug) ? [] : c.image ? [{ label: c.name, image: c.image, link: `/category/${c.slug}` }] : []),
-  }));
+  return getCategories().filter((c) => c.showInMenu !== false).map((c) => {
+    const inCat = products.filter((p) => p.category === c.slug);
+    let tiles = [];
+    if (Array.isArray(c.subcategories) && c.subcategories.length) {
+      tiles = c.subcategories.map((sub) => {
+        const col = String(sub.collection || '').trim();
+        const match = col ? inCat.find((p) => String(p.collection || '').trim().toLowerCase() === col.toLowerCase()) : inCat[0];
+        return {
+          label: sub.name || col || c.name,
+          image: sub.image || match?.media?.[0]?.url || c.image || '',
+          link: col ? `/category/${c.slug}?collection=${encodeURIComponent(col)}` : `/category/${c.slug}`,
+        };
+      });
+    } else if (inCat.length) {
+      const seen = new Map();
+      for (const p of inCat) {
+        const col = String(p.collection || '').trim();
+        const key = col.toLowerCase();
+        if (col && !seen.has(key)) {
+          seen.set(key, { label: col, image: p.media?.[0]?.url || c.image || '', link: `/category/${c.slug}?collection=${encodeURIComponent(col)}` });
+        }
+      }
+      tiles = seen.size ? [...seen.values()] : [{ label: c.name, image: inCat[0]?.media?.[0]?.url || c.image || '', link: `/category/${c.slug}` }];
+    } else if (c.image) {
+      tiles = [{ label: c.name, image: c.image, link: `/category/${c.slug}` }];
+    }
+    return { label: c.name, link: `/category/${c.slug}`, tiles };
+  });
 };
-app.get('/api/menu-categories', (_req, res) => res.json(menuCategories()));
+app.get('/api/menu-categories', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json(menuCategories()); });
 app.put('/api/categories', requireAdmin, async (req, res) => {
   if (!Array.isArray(req.body)) return res.status(400).json({ error: 'Expected a list' });
   await saveCategories(req.body.map((c) => ({ ...c, slug: slugify(c.slug || c.name) })));

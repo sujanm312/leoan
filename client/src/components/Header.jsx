@@ -65,15 +65,9 @@ function MegaPanel({ item, onClose }) {
       {item.panels.length > 1 && (
         <div className="mega__tabs" role="tablist">
           {item.panels.map((p, i) => (
-            p.link ? (
-              <SmartLink key={i} to={p.link} role="tab" aria-selected={i === tab} className={i === tab ? 'on' : ''} onMouseEnter={() => setTab(i)} onFocus={() => setTab(i)} onClick={() => setTimeout(onClose, 0)}>
-                {p.label}
-              </SmartLink>
-            ) : (
-              <button key={i} role="tab" aria-selected={i === tab} className={i === tab ? 'on' : ''} onMouseEnter={() => setTab(i)} onClick={() => setTab(i)}>
-                {p.label}
-              </button>
-            )
+            <button key={i} role="tab" aria-selected={i === tab} className={i === tab ? 'on' : ''} onMouseEnter={() => setTab(i)} onFocus={() => setTab(i)} onClick={() => setTab(i)}>
+              {p.label}
+            </button>
           ))}
         </div>
       )}
@@ -81,7 +75,7 @@ function MegaPanel({ item, onClose }) {
         {canScroll.l && <button className="mega__arrow mega__arrow--l" onClick={() => scrollBy(-1)} aria-label="Scroll left">‹</button>}
         <div className="mega__tiles" ref={row} onScroll={measure} key={tab}>
           {(panel?.tiles || []).map((t, i) => (
-            <SmartLink key={i} to={t.link} className="mega__tile" onClick={onClose} style={{ animationDelay: `${i * 55}ms` }}>
+            <SmartLink key={i} to={t.link} className="mega__tile" onClick={() => setTimeout(onClose, 0)} style={{ animationDelay: `${i * 55}ms` }}>
               <span className={`mega__img ${!t.image ? 'mega__img--empty' : ''}`}>
                 {t.image ? <img src={sized(t.image, 480)} alt={t.label} loading="lazy" /> : <span>LEON</span>}
               </span>
@@ -91,12 +85,12 @@ function MegaPanel({ item, onClose }) {
         </div>
         {canScroll.r && <button className="mega__arrow mega__arrow--r" onClick={() => scrollBy(1)} aria-label="Scroll right">›</button>}
       </div>
-      {panel?.link && <SmartLink to={panel.link} className="mega__all" onClick={onClose}>View all</SmartLink>}
+      {panel?.link && <SmartLink to={panel.link} className="mega__all" onClick={() => setTimeout(onClose, 0)}>View all</SmartLink>}
       {item.inspire?.links?.length > 0 && (
         <div className="mega__inspire">
           <p className="mega__inspire-title">{item.inspire.title}</p>
           <div className="mega__inspire-links">
-            {item.inspire.links.map((l, i) => <SmartLink key={i} to={l.link} onClick={onClose}>{l.label}</SmartLink>)}
+            {item.inspire.links.map((l, i) => <SmartLink key={i} to={l.link} onClick={() => setTimeout(onClose, 0)}>{l.label}</SmartLink>)}
           </div>
         </div>
       )}

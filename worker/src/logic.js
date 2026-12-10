@@ -104,14 +104,37 @@ export function productDetail(all, categories, slug, settings) {
   return { product: p, related, category: categories.find((c) => c.slug === p.category) || null };
 }
 
-// categories marked "show in menu", each with a few product tiles, for the mega menu
+// categories marked "show in menu", grouped into sub-category/collection cards for the mega menu
 export function menuCategories(products, categories) {
   const active = products.filter((p) => p.status === 'active');
-  return categories.filter((c) => c.showInMenu !== false).map((c) => ({
-    label: c.name, link: `/category/${c.slug}`,
-    tiles: active.filter((p) => p.category === c.slug).map((p) => ({ label: p.name, image: p.media[0]?.url || '', link: `/product/${p.slug}` }))
-      .concat(active.some((p) => p.category === c.slug) ? [] : c.image ? [{ label: c.name, image: c.image, link: `/category/${c.slug}` }] : []),
-  }));
+  return categories.filter((c) => c.showInMenu !== false).map((c) => {
+    const inCat = active.filter((p) => p.category === c.slug);
+    let tiles = [];
+    if (Array.isArray(c.subcategories) && c.subcategories.length) {
+      tiles = c.subcategories.map((sub) => {
+        const col = String(sub.collection || '').trim();
+        const match = col ? inCat.find((p) => String(p.collection || '').trim().toLowerCase() === col.toLowerCase()) : inCat[0];
+        return {
+          label: sub.name || col || c.name,
+          image: sub.image || match?.media?.[0]?.url || c.image || '',
+          link: col ? `/category/${c.slug}?collection=${encodeURIComponent(col)}` : `/category/${c.slug}`,
+        };
+      });
+    } else if (inCat.length) {
+      const seen = new Map();
+      for (const p of inCat) {
+        const col = String(p.collection || '').trim();
+        const key = col.toLowerCase();
+        if (col && !seen.has(key)) {
+          seen.set(key, { label: col, image: p.media?.[0]?.url || c.image || '', link: `/category/${c.slug}?collection=${encodeURIComponent(col)}` });
+        }
+      }
+      tiles = seen.size ? [...seen.values()] : [{ label: c.name, image: inCat[0]?.media?.[0]?.url || c.image || '', link: `/category/${c.slug}` }];
+    } else if (c.image) {
+      tiles = [{ label: c.name, image: c.image, link: `/category/${c.slug}` }];
+    }
+    return { label: c.name, link: `/category/${c.slug}`, tiles };
+  });
 }
 
 /* ---------- checkout ---------- */
