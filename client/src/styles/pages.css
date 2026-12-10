@@ -29,6 +29,14 @@
 .modal__title { margin: 0 0 20px; font: 500 20px/1.2 var(--f-brand); letter-spacing: .12em; text-transform: uppercase; }
 .modal__close { position: absolute; top: 14px; right: 14px; }
 .modal__box .btn { margin-top: 14px; }
+.modal__box--wide { width: min(640px, 100%); }
+.ftr-stories { display: grid; gap: 20px; }
+.ftr-story { padding-bottom: 18px; border-bottom: 1px solid #eceae4; }
+.ftr-story:last-child { padding-bottom: 0; border-bottom: 0; }
+.ftr-story__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 8px; }
+.ftr-story__col { font: 500 10px/1 var(--f-brand); letter-spacing: .16em; text-transform: uppercase; color: var(--primary); }
+.ftr-story__head h3 { margin: 0; font: 500 14px/1.2 var(--f-brand); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
+.ftr-story__link { display: inline-block; margin-top: 4px; font: 500 11px/1 var(--f-brand); letter-spacing: .14em; text-transform: uppercase; color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- cart ---------- */
 .cart { padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 60px) clamp(70px, 8vw, 120px); color: var(--ink); min-height: 60vh; }

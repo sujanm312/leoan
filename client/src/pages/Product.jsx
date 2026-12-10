@@ -151,8 +151,7 @@ export default function Product() {
   const colourOpt = p?.options.find((o) => o.type === 'colour');
   const chipOpts = p?.options.filter((o) => o.type !== 'colour') || [];
   const liked = p && wish.includes(p.slug);
-  const timelineAcc = (pp.accordions || []).find((a) => /timeline/i.test(a.title));
-  const otherAccs = (pp.accordions || []).filter((a) => a !== timelineAcc);
+  const otherAccs = (pp.accordions || []).filter((a) => !/timeline/i.test(a.title) && !/delivery.*return|return.*delivery/i.test(a.title));
   const sizeOpt = p?.options.find(mustChoose);
   const sizeGuide = sizeOpt ? guideFor(pp.sizeGuides, p) : null;
   const ref = shownVariant?.sku || p?.specs?.find((s) => /code/i.test(s.label))?.value;
@@ -323,10 +322,6 @@ export default function Product() {
                 </div></div>
               </div>
 
-              {p.story && (
-                <button className="pd-story" onClick={() => setModal('story')}><Icon.book /> Product story</button>
-              )}
-
               {pp.perks?.length > 0 && (
                 <ul className="pd-perks">
                   {pp.perks.slice(0, 2).map((t, i) => { const I = perkIcon(t); return <li key={i}><I /><span>{t}</span></li>; })}
@@ -392,11 +387,6 @@ export default function Product() {
           <SizeGuide open={modal === 'findsize'} onClose={() => setModal('')} guide={sizeGuide} labels={pp.findSize}
             sizeOption={sizeOpt} selected={sizeOpt ? sel[sizeOpt.name] : ''} onPick={(v) => choose(sizeOpt.name, v)}
             price={money(shownPrice, shownVariant?.prices)} onAdd={() => add(false)} />
-          {modal === 'story' && (
-            <Modal title={`The story of ${p.name}`} onClose={() => setModal('')}>
-              {p.story.split('\n').map((t, i) => <p key={i}>{t}</p>)}
-            </Modal>
-          )}
           {lightbox >= 0 && (
             <Lightbox images={images} index={lightbox} onClose={() => setLightbox(-1)} onStep={(d) => setLightbox((i) => (i + d + images.length) % images.length)} />
           )}

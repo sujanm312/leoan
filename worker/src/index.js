@@ -623,6 +623,13 @@ app.put('/api/categories', requireAdmin, async (c) => {
   return c.json({ ok: true });
 });
 app.get('/api/products', async (c) => c.json(listProducts(await visibleProducts(c), c.req.query(), await settingsOf(c.env))));
+app.get('/api/product-stories', async (c) => {
+  const list = await visibleProducts(c);
+  const stories = list
+    .filter((p) => p.story && String(p.story).trim())
+    .map((p) => ({ id: p.id, slug: p.slug, name: p.name, collection: p.collection || '', story: String(p.story).trim() }));
+  return c.json({ stories });
+});
 app.get('/api/products/:slug', async (c) => {
   const d = productDetail(await visibleProducts(c), await D.getCategories(c.env), c.req.param('slug'), await settingsOf(c.env));
   return d ? c.json(d) : bad(c, 404, 'Product not found');

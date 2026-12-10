@@ -606,6 +606,12 @@ function listProducts(req, query) {
   return { products: out.slice(offset, offset + limit), total, offset, limit, facets };
 }
 app.get('/api/products', (req, res) => res.json(listProducts(req, req.query)));
+app.get('/api/product-stories', (req, res) => {
+  const stories = visible(req)
+    .filter((p) => p.story && String(p.story).trim())
+    .map((p) => ({ id: p.id, slug: p.slug, name: p.name, collection: p.collection || '', story: String(p.story).trim() }));
+  res.json({ stories });
+});
 
 function productDetail(req, slug) {
   const all = visible(req);

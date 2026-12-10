@@ -99,6 +99,7 @@ export const api = {
   categories: () => request('/api/categories'),
   products: (params = {}) => request('/api/products?' + new URLSearchParams(Object.entries(params).filter(([, v]) => v))),
   product: (slug, preview) => request(`/api/products/${encodeURIComponent(slug)}${preview ? '?preview=1' : ''}`, { auth: !!preview }),
+  productStories: () => request('/api/product-stories'),
   adminProducts: () => request('/api/admin/products', { auth: true }),
   saveProduct: (id, p) => request(`/api/admin/products/${encodeURIComponent(id)}`, { method: 'PUT', body: p, auth: true }),
   deleteProduct: (id) => request(`/api/admin/products/${encodeURIComponent(id)}`, { method: 'DELETE', auth: true }),
