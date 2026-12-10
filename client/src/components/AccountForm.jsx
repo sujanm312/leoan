@@ -189,6 +189,7 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
             <>
               {field('phone', 'Mobile number', { type: 'tel', inputMode: 'numeric', autoComplete: 'tel', digits: 10 })}
               {field('password', 'Password', { type: 'password', autoComplete: 'current-password' })}
+              <p className="acct__switch"><button type="button" className="acct__link" onClick={() => switchLoginBy('otp')}>Forgot password? Log in with OTP</button></p>
             </>
           ) : (
             <>

@@ -83,9 +83,24 @@ export const publicCustomer = (c) => c && ({ id: c.id, name: c.name, email: c.em
 const otps = new Map(); // phone -> { hash, exp, tries, sentAt }
 
 async function deliverSms(provider, phone, code, cfg) {
-  if (provider === 'msg91' && cfg.apiKey && cfg.templateId) {
+  const key = String(cfg.apiKey || '').trim();
+  if (provider === 'secureotp' && key) {
+    const app = String(cfg.appName || 'LEON').replace(/\s+/g, '') || 'LEON';
+    const r = await fetch('https://api.secureotp.cc/?' + new URLSearchParams({ API: key, PHONE: phone, OTP: code, APP: app }), {
+      headers: { Accept: 'application/json', Origin: 'https://leonrare.com', Referer: 'https://leonrare.com/' },
+    });
+    const raw = await r.text();
+    let d = null;
+    try { d = JSON.parse(raw); } catch {}
+    if (!r.ok || (d?.status && !/^(success|ok|true)$/i.test(String(d.status))) || d?.error) {
+      console.error('[SecureOTP error]', r.status, raw);
+      throw new Error(d?.message || d?.error || 'Could not send the OTP SMS');
+    }
+    return false;
+  }
+  if (provider === 'msg91' && key && cfg.templateId) {
     const r = await fetch('https://control.msg91.com/api/v5/otp?' + new URLSearchParams({ template_id: cfg.templateId.trim(), mobile: `91${phone}`, otp: code, otp_length: '6', otp_expiry: '5' }), {
-      method: 'POST', headers: { authkey: cfg.apiKey.trim(), 'Content-Type': 'application/json' }, body: '{}',
+      method: 'POST', headers: { authkey: key, 'Content-Type': 'application/json' }, body: '{}',
     });
     const d = await r.json().catch(() => null);
     if (!r.ok || d?.type === 'error') {
