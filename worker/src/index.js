@@ -119,8 +119,12 @@ async function sendOtp(env, phone, cfg) {
       throw new Error(d?.message || 'Could not send the OTP SMS');
     }
     testMode = false;
-  } else {
+  } else if (env.OTP_TEST === '1') {
+    // local testing only (.dev.vars): the code is printed and shown on screen instead of sent by SMS
     console.log(`[OTP] ${p}: ${code}`);
+  } else {
+    // on the live site a code is never shown on screen — without an SMS provider no code is sent at all
+    throw new Error('Mobile verification is not available right now. Please try again later or contact us.');
   }
   await D.setOtp(env, { phone: p, hash: crypto.createHash('sha256').update(code).digest('hex'), exp: Date.now() + 5 * 60000, tries: 0, sentAt: Date.now() });
   return { testOtp: testMode ? code : undefined };
