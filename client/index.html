@@ -7,9 +7,24 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="apple-touch-icon" href="/uploads/leon-logo-main.png?w=480" />
-    <title>LEON — Fine Jewellery</title>
+    <title>LEON</title>
     <meta name="description" content="LEON — fine jewellery crafted for generations." />
     <meta name="theme-color" content="#143F1B" />
+    <link rel="preload" as="image" href="/uploads/effects/leon-cub-sitting.webp" fetchpriority="high" />
+    <style>
+      /* page loader: the LEON cub, shown until the page is ready */
+      #leon-loader { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #f7f4ec; transition: opacity .6s ease, visibility .6s; }
+      #leon-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+      #leon-loader .ll-cub { position: relative; width: 132px; height: 132px; }
+      #leon-loader .ll-cub img { width: 100%; height: 100%; object-fit: contain; animation: llBreathe 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+      #leon-loader .ll-cub::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: -6px; height: 10px; border-radius: 50%; background: rgba(20, 63, 27, .14); filter: blur(4px); animation: llShadow 2.4s ease-in-out infinite; }
+      #leon-loader .ll-bar { position: relative; width: 120px; height: 1px; overflow: hidden; background: rgba(20, 63, 27, .15); }
+      #leon-loader .ll-bar::before { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: #143f1b; animation: llBar 1.3s cubic-bezier(.4, 0, .2, 1) infinite; }
+      @keyframes llBreathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.025); } }
+      @keyframes llShadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.85); opacity: .7; } }
+      @keyframes llBar { to { left: 100%; } }
+      @media (prefers-reduced-motion: reduce) { #leon-loader *, #leon-loader *::before, #leon-loader *::after { animation: none !important; } }
+    </style>
     <link rel="preload" href="/fonts/BrilliantCut.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/FancyCut.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,6 +32,23 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <div id="leon-loader" role="status" aria-label="Loading LEON">
+      <div class="ll-cub"><img src="/uploads/effects/leon-cub-sitting.webp" alt="" width="132" height="132" /></div>
+      <div class="ll-bar"></div>
+    </div>
+    <script>
+      // hide the loader once the page has loaded (at least a short moment, never longer than 4 s); not on the admin
+      (function () {
+        var el = document.getElementById('leon-loader'), start = Date.now(), gone = false;
+        if (/^\/admin/.test(location.pathname)) { el.parentNode.removeChild(el); return; }
+        function done() {
+          if (gone) return; gone = true;
+          setTimeout(function () { el.classList.add('is-done'); setTimeout(function () { el.parentNode && el.parentNode.removeChild(el); }, 700); }, Math.max(0, 700 - (Date.now() - start)));
+        }
+        if (document.readyState === 'complete') done(); else window.addEventListener('load', done);
+        setTimeout(done, 4000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

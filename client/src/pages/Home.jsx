@@ -23,7 +23,7 @@ export default function Home() {
   }, []);
 
   useReveal([home]);
-  useEffect(() => { document.title = 'LEON — Fine Jewellery'; }, []);
+  useEffect(() => { document.title = 'LEON'; }, []);
 
   if (error) return <div className="page-msg">Could not load the page: {error}</div>;
   const firstIsHero = home?.sections.find((s) => s.visible !== false)?.type === 'videoHero';
