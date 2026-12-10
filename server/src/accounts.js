@@ -84,10 +84,14 @@ const otps = new Map(); // phone -> { hash, exp, tries, sentAt }
 
 async function deliverSms(provider, phone, code, cfg) {
   if (provider === 'msg91' && cfg.apiKey && cfg.templateId) {
-    const r = await fetch('https://control.msg91.com/api/v5/otp?' + new URLSearchParams({ template_id: cfg.templateId, mobile: `91${phone}`, otp: code }), {
-      method: 'POST', headers: { authkey: cfg.apiKey, 'Content-Type': 'application/json' },
+    const r = await fetch('https://control.msg91.com/api/v5/otp?' + new URLSearchParams({ template_id: cfg.templateId.trim(), mobile: `91${phone}`, otp: code, otp_length: '6', otp_expiry: '5' }), {
+      method: 'POST', headers: { authkey: cfg.apiKey.trim(), 'Content-Type': 'application/json' }, body: '{}',
     });
-    if (!r.ok) throw new Error('Could not send the OTP SMS');
+    const d = await r.json().catch(() => null);
+    if (!r.ok || d?.type === 'error') {
+      console.error('[MSG91 OTP error]', r.status, d);
+      throw new Error(d?.message || 'Could not send the OTP SMS');
+    }
     return false;
   }
   console.log(`[OTP] ${phone}: ${code}`);

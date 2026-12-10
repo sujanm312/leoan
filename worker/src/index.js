@@ -96,8 +96,14 @@ async function sendOtp(env, phone, cfg) {
   const code = String(crypto.randomInt(100000, 1000000));
   let testMode = true;
   if (cfg.provider === 'msg91' && cfg.apiKey && cfg.templateId) {
-    const r = await fetch('https://control.msg91.com/api/v5/otp?' + new URLSearchParams({ template_id: cfg.templateId, mobile: `91${p}`, otp: code }), { method: 'POST', headers: { authkey: cfg.apiKey, 'Content-Type': 'application/json' } });
-    if (!r.ok) throw new Error('Could not send the OTP SMS');
+    const r = await fetch('https://control.msg91.com/api/v5/otp?' + new URLSearchParams({ template_id: cfg.templateId.trim(), mobile: `91${p}`, otp: code, otp_length: '6', otp_expiry: '5' }), {
+      method: 'POST', headers: { authkey: cfg.apiKey.trim(), 'Content-Type': 'application/json' }, body: '{}',
+    });
+    const d = await r.json().catch(() => null);
+    if (!r.ok || d?.type === 'error') {
+      console.error('[MSG91 OTP error]', r.status, d);
+      throw new Error(d?.message || 'Could not send the OTP SMS');
+    }
     testMode = false;
   } else {
     console.log(`[OTP] ${p}: ${code}`);
