@@ -8,6 +8,7 @@ import CubPeek from './CubPeek.jsx';
 import MiniCart from './MiniCart.jsx';
 import LocationPrompt from './LocationPrompt.jsx';
 import { useLocationState, countryName } from '../lib/currency.js';
+import { useAccount } from '../lib/account.js';
 
 // categories ticked "show in menu" are added as tabs to menu items that have "add categories automatically" on
 let catCache = null;
@@ -118,7 +119,8 @@ function MobileMenu({ data, open, onClose, place, onPickLocation }) {
                 return u.link ? <SmartLink key={i} to={u.link} onClick={onClose}>{inner}</SmartLink> : <span key={i}>{inner}</span>;
               })}
               <Link to="/wishlist" onClick={onClose}><IconHeart /> <span>Wish List</span></Link>
-              <Link to="/account" onClick={onClose}><IconUser /> <span>My Account</span></Link>
+              <Link to="/account" onClick={onClose}><IconUser /> <span>My Account / Dashboard</span></Link>
+              <Link to="/account?tab=track" onClick={onClose}><IconPin /> <span>Track Your Order</span></Link>
             </div>
           </div>
           <div className="mnav__level">
@@ -177,6 +179,7 @@ export default function Header({ data: raw, overHero, freeAbove }) {
   const logoRef = useRef(null);
   const barRef = useRef(null);
   const { pathname, search } = useLocation();
+  const { customer } = useAccount();
   const bagItems = bag.use();
   const wish = wishlist.use();
 
@@ -259,7 +262,11 @@ export default function Header({ data: raw, overHero, freeAbove }) {
                 <IconHeart />{wish.length > 0 && <span className="badge">{wish.length}</span>}
               </Link>
             )}
-            {data.showAccount && <Link to="/account" className="hdr__icon" aria-label="My account"><IconUser /></Link>}
+            {data.showAccount && (
+              <Link to="/account" className={`hdr__icon ${customer ? 'hdr__icon--acct' : ''}`} aria-label={customer ? 'My Dashboard' : 'My account'} title={customer ? `Dashboard — ${customer.name}` : 'My account'}>
+                <IconUser />{customer && <span className="hdr__dot" aria-hidden="true" />}
+              </Link>
+            )}
             {data.showCart && (
               <button className={`hdr__icon ${cartOpen ? 'on' : ''}`} aria-label="Shopping bag" aria-expanded={cartOpen} data-bag-toggle
                 onClick={() => { setMega(-1); setJustAdded(null); setCartOpen(!cartOpen); }}>

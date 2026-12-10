@@ -70,6 +70,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .hdr__right { display: flex; justify-content: flex-end; align-items: center; gap: 22px; }
 .hdr__icon { position: relative; display: grid; place-items: center; width: 28px; height: 28px; }
 .hdr__icon .badge { position: absolute; top: -6px; right: -12px; min-width: 18px; height: 16px; padding: 0 5px; border-radius: 9px; background: var(--primary); color: #fff; font: 700 10px/16px var(--f-body); text-align: center; }
+.hdr__dot { position: absolute; top: 1px; right: 1px; width: 7px; height: 7px; border-radius: 50%; background: #269148; border: 1.5px solid #fff; }
 .hdr__burger { display: none; }
 
 /* drawer (mobile) */

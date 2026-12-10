@@ -385,3 +385,5 @@ textarea.f-input { resize: vertical; }
 .ad-table td .shp-who span { display: block; }
 .shp-stats + .ad-toolbar { flex-wrap: wrap; }
 .shp-stats + .ad-toolbar .a-seg button { white-space: nowrap; }
+.ad-quick-status { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ad-quick-status .a-btn.is-on { background: var(--a-primary, #143f1b); color: #fff; border-color: var(--a-primary, #143f1b); }

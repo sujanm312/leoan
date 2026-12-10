@@ -8,7 +8,7 @@ export const getOrders = () => db.orders.all();
 export const findOrder = (fn) => db.orders.find(fn);
 const withItems = { after: writeOrderItems };
 
-export const ORDER_STATUSES = ['pending_payment', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded', 'payment_failed'];
+export const ORDER_STATUSES = ['pending_payment', 'confirmed', 'in_progress', 'in_making', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'refunded', 'payment_failed'];
 
 // Prices always come from the catalogue on the server — never from the browser.
 export function priceCart(items = []) {
@@ -150,6 +150,8 @@ export async function markPaid(order, payment) {
 export const publicOrderWithId = (o) => ({ id: o.id, token: o.accessToken, ...publicOrder(o) });
 export const publicOrder = (o) => ({
   number: o.number, createdAt: o.createdAt, status: o.status, paymentMethod: o.paymentMethod, paymentStatus: o.payment?.status,
+  tracking: o.tracking || '',
+  history: Array.isArray(o.history) ? o.history : [],
   customer: { name: o.customer.name, email: o.customer.email, phone: o.customer.phone },
   address: o.address,
   ...(o.differentShipping && o.billingAddress ? { differentShipping: true, billingAddress: o.billingAddress } : { differentShipping: false }),

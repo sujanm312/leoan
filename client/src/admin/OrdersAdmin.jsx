@@ -3,12 +3,11 @@ import { api } from '../lib/api.js';
 import { inr } from '../lib/store.js';
 import { sized } from '../lib/img.js';
 
-export const STATUS = {
-  pending_payment: ['Awaiting payment', 'amber'], confirmed: ['Confirmed', 'green'], processing: ['Preparing', 'blue'],
-  shipped: ['Shipped', 'blue'], delivered: ['Delivered', 'green'], cancelled: ['Cancelled', 'grey'], refunded: ['Refunded', 'grey'],
-  payment_failed: ['Payment failed', 'red'],
-};
-export const Pill = ({ s }) => <span className={`pill pill--${STATUS[s]?.[1] || 'grey'}`}>{STATUS[s]?.[0] || s}</span>;
+import { ORDER_STATUS_META, statusLabel, statusTone } from '../lib/orderStatus.js';
+
+export const STATUS = Object.fromEntries(Object.entries(ORDER_STATUS_META).map(([k, v]) => [k, [v.label, v.tone]]));
+export const Pill = ({ s }) => <span className={`pill pill--${statusTone(s)}`}>{statusLabel(s)}</span>;
+const QUICK_STATUSES = ['confirmed', 'in_progress', 'in_making', 'out_for_delivery', 'delivered'];
 const when = (d) => new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 export default function OrdersAdmin({ onAuthError }) {
@@ -68,10 +67,17 @@ export default function OrdersAdmin({ onAuthError }) {
             </div>
             <div className="ad-drawer__body">
               <div className="f">
-                <label className="f-label">Status</label>
+                <label className="f-label">Order status</label>
                 <select className="f-input" value={open.status} disabled={busy} onChange={(e) => save({ status: e.target.value })}>
-                  {Object.entries(STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
+                  {Object.entries(ORDER_STATUS_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
+                <div className="ad-quick-status">
+                  {QUICK_STATUSES.map((k) => (
+                    <button key={k} type="button" disabled={busy || open.status === k} className={`a-btn a-btn--sm ${open.status === k ? 'is-on' : 'a-btn--ghost'}`} onClick={() => save({ status: k })}>
+                      {statusLabel(k)}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="f">
                 <label className="f-label">Tracking number / link</label>

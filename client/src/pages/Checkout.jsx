@@ -10,8 +10,8 @@ import { IconLock, IconChevron } from '../components/Icons.jsx';
 import AccountForm from '../components/AccountForm.jsx';
 import PhoneVerify from '../components/PhoneVerify.jsx';
 import { useAccount, signOut, refreshAccount } from '../lib/account.js';
+import { INDIAN_STATES } from '../lib/orderStatus.js';
 
-const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 const FORM_KEY = 'leon_checkout_form';
 
 const loadRazorpay = () => new Promise((resolve, reject) => {
@@ -52,8 +52,16 @@ export default function Checkout() {
   const [accountPhoneToken, setAccountPhoneToken] = useState('');
   const { customer, loaded } = useAccount();
 
-  // fill the name from the account the first time
-  useEffect(() => { if (customer && !form.name) setForm((x) => ({ ...x, name: customer.name })); }, [customer]); // eslint-disable-line
+  // prefill default saved address once for logged-in customer
+  useEffect(() => {
+    if (!customer) return;
+    setForm((x) => {
+      if (x.line1) return x.name ? x : { ...x, name: customer.name };
+      const def = (customer.addresses || []).find((a) => a.isDefault) || (customer.addresses || [])[0];
+      if (!def) return x.name ? x : { ...x, name: customer.name };
+      return { ...x, name: x.name || def.name || customer.name, line1: def.line1, line2: def.line2 || '', city: def.city, state: def.state, pincode: def.pincode };
+    });
+  }, [customer]); // eslint-disable-line
 
   const pay = settings?.payments || {};
   const co = settings?.checkout || {};
@@ -79,6 +87,24 @@ export default function Checkout() {
     );
   }
 
+  const savedAddrs = customer?.addresses || [];
+  const shipSavedVerified = !!f('shipPhone') && (
+    (f('shipPhone') === customer?.phone && customer?.phoneVerified)
+    || savedAddrs.some((a) => a.phone === f('shipPhone') && a.phoneVerified)
+  );
+  const shipHasVerify = shipSavedVerified || !!shipPhoneToken;
+
+  const applySavedBilling = (a) => {
+    setForm((x) => ({ ...x, name: a.name || customer?.name || '', line1: a.line1, line2: a.line2 || '', city: a.city, state: a.state, pincode: a.pincode }));
+    setErrors((er) => ({ ...er, name: undefined, line1: undefined, city: undefined, state: undefined, pincode: undefined }));
+  };
+
+  const applySavedShipping = (a) => {
+    setForm((x) => ({ ...x, shipName: a.name || '', shipPhone: a.phone || '', shipLine1: a.line1, shipLine2: a.line2 || '', shipCity: a.city, shipState: a.state, shipPincode: a.pincode }));
+    setShipPhoneToken('');
+    setErrors((er) => ({ ...er, shipName: undefined, shipPhone: undefined, shipLine1: undefined, shipCity: undefined, shipState: undefined, shipPincode: undefined }));
+  };
+
   const validate = () => {
     const e = {};
     if (customer && !customer.phoneVerified && !accountPhoneToken) {
@@ -93,7 +119,7 @@ export default function Checkout() {
     if (differentShipping) {
       if (!f('shipName').trim() || f('shipName').trim().length < 2) e.shipName = 'Please enter recipient full name';
       if (!/^[6-9]\d{9}$/.test(f('shipPhone'))) e.shipPhone = 'Please enter a valid 10-digit mobile number';
-      else if (!shipPhoneToken) e.shipPhone = 'Please verify the shipping mobile number with OTP';
+      else if (!shipHasVerify) e.shipPhone = 'Please verify the shipping mobile number with OTP';
       if (f('shipLine1').trim().length < 4) e.shipLine1 = 'Please enter the shipping address';
       if (!f('shipCity').trim()) e.shipCity = 'Please enter the city';
       if (!f('shipState')) e.shipState = 'Please choose the state';
@@ -220,6 +246,14 @@ export default function Checkout() {
           <fieldset className="co__rest" disabled={!customer} aria-disabled={!customer}>
           <section className="co__step">
             <h2><span>2</span> Order / Billing address</h2>
+            {savedAddrs.length > 0 && (
+              <div className="co__saved">
+                <span>Saved addresses:</span>
+                {savedAddrs.map((a) => (
+                  <button key={a.id} type="button" onClick={() => applySavedBilling(a)}>{a.label} · {a.city}</button>
+                ))}
+              </div>
+            )}
             <Field label="Full name" name="name" autoComplete="name" value={f('name')} onChange={set} error={errors.name} />
             <Field label="House / flat, street" name="line1" autoComplete="address-line1" value={f('line1')} onChange={set} error={errors.line1} />
             <Field label="Landmark, area (optional)" name="line2" autoComplete="address-line2" value={f('line2')} onChange={set} />
@@ -230,7 +264,7 @@ export default function Checkout() {
             <Field label="State" name="state" value={f('state')} error={errors.state}>
               <select name="state" value={f('state')} onChange={(e) => set('state', e.target.value)} autoComplete="address-level1">
                 <option value="" />
-                {STATES.map((s) => <option key={s}>{s}</option>)}
+                {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
               </select>
             </Field>
 
@@ -242,18 +276,36 @@ export default function Checkout() {
             {differentShipping && (
               <div className="co__shipbox">
                 <h3>Shipping address</h3>
+                {savedAddrs.length > 0 && (
+                  <div className="co__saved">
+                    <span>Use saved address:</span>
+                    {savedAddrs.map((a) => (
+                      <button key={a.id} type="button" onClick={() => applySavedShipping(a)}>{a.label} · +91 {a.phone}</button>
+                    ))}
+                  </div>
+                )}
                 <Field label="Recipient full name" name="shipName" autoComplete="shipping name" value={f('shipName')} onChange={set} error={errors.shipName} />
-                <PhoneVerify
-                  label="Shipping mobile number"
-                  name="shipPhone"
-                  value={f('shipPhone')}
-                  onChange={(v) => set('shipPhone', v)}
-                  verifiedToken={shipPhoneToken}
-                  onVerified={(tok) => { setShipPhoneToken(tok); setErrors((er) => ({ ...er, shipPhone: undefined })); }}
-                  purpose="shipping"
-                  error={errors.shipPhone}
-                  onClearError={() => setErrors((er) => ({ ...er, shipPhone: undefined }))}
-                />
+                {shipSavedVerified ? (
+                  <div className="pv__row" style={{ marginBottom: 14 }}>
+                    <label className="cf pv__input has-value" style={{ marginBottom: 0 }}>
+                      <input name="shipPhone" type="tel" inputMode="numeric" value={f('shipPhone')} onChange={(e) => set('shipPhone', e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder=" " />
+                      <span className="cf__label">Shipping mobile number</span>
+                    </label>
+                    <span className="pv__badge">Verified ✓</span>
+                  </div>
+                ) : (
+                  <PhoneVerify
+                    label="Shipping mobile number"
+                    name="shipPhone"
+                    value={f('shipPhone')}
+                    onChange={(v) => set('shipPhone', v)}
+                    verifiedToken={shipPhoneToken}
+                    onVerified={(tok) => { setShipPhoneToken(tok); setErrors((er) => ({ ...er, shipPhone: undefined })); }}
+                    purpose="shipping"
+                    error={errors.shipPhone}
+                    onClearError={() => setErrors((er) => ({ ...er, shipPhone: undefined }))}
+                  />
+                )}
                 <Field label="House / flat, street" name="shipLine1" autoComplete="shipping address-line1" value={f('shipLine1')} onChange={set} error={errors.shipLine1} />
                 <Field label="Landmark, area (optional)" name="shipLine2" autoComplete="shipping address-line2" value={f('shipLine2')} onChange={set} />
                 <div className="cf-row">
@@ -263,7 +315,7 @@ export default function Checkout() {
                 <Field label="State" name="shipState" value={f('shipState')} error={errors.shipState}>
                   <select name="shipState" value={f('shipState')} onChange={(e) => set('shipState', e.target.value)} autoComplete="shipping address-level1">
                     <option value="" />
-                    {STATES.map((s) => <option key={s}>{s}</option>)}
+                    {INDIAN_STATES.map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </Field>
               </div>

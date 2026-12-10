@@ -261,6 +261,12 @@ app.put('/api/account/me', async (c) => {
     if (name.length < 2) return bad(c, 400, 'Please enter your full name');
     patch.name = name.slice(0, 80);
   }
+  if (b.email !== undefined) {
+    const email = normEmail(b.email);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return bad(c, 400, 'Please enter a valid email');
+    if (email !== cu.email && (await D.findCustomerByEmail(c.env, email))) return bad(c, 409, 'This email is already used by another account');
+    patch.email = email;
+  }
   if (b.password !== undefined && String(b.password) !== '') {
     const pw = String(b.password);
     if (pw.length < 6) return bad(c, 400, 'Password must be at least 6 characters');
@@ -274,6 +280,55 @@ app.put('/api/account/me', async (c) => {
     patch.phoneVerified = true;
   }
   return c.json({ customer: publicCustomer(await D.updateCustomer(c.env, cu.id, patch)) });
+});
+app.post('/api/account/addresses', async (c) => {
+  const cu = await customerFrom(c);
+  if (!cu) return bad(c, 401, 'Please log in');
+  const b = await c.req.json().catch(() => ({}));
+  const list = Array.isArray(cu.addresses) ? cu.addresses : [];
+  if (list.length >= 10) return bad(c, 400, 'You can save up to 10 addresses');
+  const { address, errors } = validateAddress({ name: b.name || cu.name, phone: b.phone || cu.phone, line1: b.line1, line2: b.line2, city: b.city, state: b.state, pincode: b.pincode });
+  if (Object.keys(errors).length) return bad(c, 400, Object.values(errors)[0], { fields: errors });
+  const phoneOk = (address.phone === cu.phone && cu.phoneVerified) || verifyPhoneToken(c.env, b.phoneToken, address.phone);
+  if (!phoneOk) return bad(c, 400, 'Please verify this mobile number with OTP', { fields: { phone: 'Please verify this mobile number with OTP' } });
+  const isDefault = b.isDefault || list.length === 0;
+  const entry = {
+    id: crypto.randomUUID(),
+    label: String(b.label || 'Home').trim().slice(0, 30) || 'Home',
+    name: address.recipientName,
+    phone: address.phone,
+    phoneVerified: true,
+    line1: address.line1, line2: address.line2, city: address.city, state: address.state, pincode: address.pincode,
+    isDefault,
+  };
+  const next = (isDefault ? list.map((x) => ({ ...x, isDefault: false })) : list).concat(entry);
+  return c.json({ customer: publicCustomer(await D.updateCustomer(c.env, cu.id, { addresses: next })) });
+});
+app.put('/api/account/addresses/:id', async (c) => {
+  const cu = await customerFrom(c);
+  if (!cu) return bad(c, 401, 'Please log in');
+  const list = Array.isArray(cu.addresses) ? cu.addresses : [];
+  const prev = list.find((x) => x.id === c.req.param('id'));
+  if (!prev) return bad(c, 404, 'Address not found');
+  const b = await c.req.json().catch(() => ({}));
+  const { address, errors } = validateAddress({ name: b.name || prev.name, phone: b.phone || prev.phone, line1: b.line1, line2: b.line2, city: b.city, state: b.state, pincode: b.pincode });
+  if (Object.keys(errors).length) return bad(c, 400, Object.values(errors)[0], { fields: errors });
+  const phoneOk = (address.phone === prev.phone && prev.phoneVerified) || (address.phone === cu.phone && cu.phoneVerified) || verifyPhoneToken(c.env, b.phoneToken, address.phone);
+  if (!phoneOk) return bad(c, 400, 'Please verify this mobile number with OTP', { fields: { phone: 'Please verify this mobile number with OTP' } });
+  const isDefault = b.isDefault !== undefined ? !!b.isDefault : !!prev.isDefault;
+  const next = list.map((x) => {
+    if (x.id !== prev.id) return isDefault ? { ...x, isDefault: false } : x;
+    return { ...x, label: String(b.label || prev.label || 'Home').trim().slice(0, 30) || 'Home', name: address.recipientName, phone: address.phone, phoneVerified: true, line1: address.line1, line2: address.line2, city: address.city, state: address.state, pincode: address.pincode, isDefault };
+  });
+  return c.json({ customer: publicCustomer(await D.updateCustomer(c.env, cu.id, { addresses: next })) });
+});
+app.delete('/api/account/addresses/:id', async (c) => {
+  const cu = await customerFrom(c);
+  if (!cu) return bad(c, 401, 'Please log in');
+  const list = Array.isArray(cu.addresses) ? cu.addresses : [];
+  const next = list.filter((x) => x.id !== c.req.param('id'));
+  if (next.length && !next.some((x) => x.isDefault)) next[0] = { ...next[0], isDefault: true };
+  return c.json({ customer: publicCustomer(await D.updateCustomer(c.env, cu.id, { addresses: next })) });
 });
 
 /* ---------------- saved bag + wish list ---------------- */
@@ -534,7 +589,10 @@ app.post('/api/checkout', async (c) => {
   if (b.differentShipping) {
     const sh = validateAddress(b.shippingAddress || {}, 'ship');
     Object.assign(errors, sh.errors);
-    if (!sh.errors.shipPhone && !verifyPhoneToken(c.env, b.shippingPhoneToken, sh.address.phone)) {
+    const shipPhoneVerified = (sh.address.phone === account.phone && account.phoneVerified)
+      || (Array.isArray(account.addresses) && account.addresses.some((x) => x.phone === sh.address.phone && x.phoneVerified))
+      || verifyPhoneToken(c.env, b.shippingPhoneToken, sh.address.phone);
+    if (!sh.errors.shipPhone && !shipPhoneVerified) {
       errors.shipPhone = 'Please verify the shipping mobile number with OTP';
     }
     shipping = { ...sh.address, phoneVerified: true };
@@ -608,6 +666,19 @@ app.post('/api/razorpay/webhook', async (c) => {
     if (event.event === 'payment.failed' && order.payment?.status !== 'paid') await updateOrder(c.env, order.id, { status: 'payment_failed', payment: { ...order.payment, status: 'failed', error: pay?.error_description } });
   }
   return c.json({ ok: true });
+});
+app.get('/api/orders/track', async (c) => {
+  const raw = String(c.req.query('number') || '').trim().replace(/^#/, '').toUpperCase();
+  if (!raw) return bad(c, 400, 'Please enter an order number (e.g. LEON-1001)');
+  const normalized = /^\d+$/.test(raw) ? `LEON-${raw}` : raw;
+  let o = await D.findOrderByNumber(c.env, raw);
+  if (!o && normalized !== raw) o = await D.findOrderByNumber(c.env, normalized);
+  if (!o) return bad(c, 404, 'No order found with this order number');
+  const cu = await customerFrom(c);
+  if (cu && o.customerId === cu.id) return c.json(publicOrderWithId(o));
+  const ph = normPhone(c.req.query('phone'));
+  if (ph && (ph === normPhone(o.customer.phone) || ph === normPhone(o.address?.phone))) return c.json(publicOrder(o));
+  return bad(c, 403, 'Please enter the mobile number used on this order to view tracking');
 });
 app.get('/api/orders/:id', async (c) => {
   const o = await D.findOrder(c.env, c.req.param('id'));

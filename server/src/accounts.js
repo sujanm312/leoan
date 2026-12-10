@@ -74,10 +74,19 @@ export async function createCustomer({ name, email, phone, password, phoneVerifi
 
 export const findCustomer = (id) => db.customers.find((c) => c.id === id);
 export const findByPhone = (phone) => db.customers.find((c) => c.phone === normPhone(phone));
+export const findByEmail = (email) => db.customers.find((c) => c.email === normEmail(email));
 
 export const updateCustomer = (id, patch) => db.customers.update(id, (c) => ({ ...c, ...patch }));
 
-export const publicCustomer = (c) => c && ({ id: c.id, name: c.name, email: c.email, phone: c.phone, phoneVerified: !!c.phoneVerified, hasPassword: !!c.passwordHash });
+export const publicCustomer = (c) => c && ({
+  id: c.id,
+  name: c.name,
+  email: c.email,
+  phone: c.phone,
+  phoneVerified: !!c.phoneVerified,
+  hasPassword: !!c.passwordHash,
+  addresses: Array.isArray(c.addresses) ? c.addresses : [],
+});
 
 /* ---------- phone OTP (ready for an SMS provider; switch on in Admin → Customer accounts) ---------- */
 const otps = new Map(); // phone -> { hash, exp, tries, sentAt }

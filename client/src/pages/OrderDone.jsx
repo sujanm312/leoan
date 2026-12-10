@@ -5,11 +5,8 @@ import { api } from '../lib/api.js';
 import { inr } from '../lib/store.js';
 import { sized } from '../lib/img.js';
 import { track } from '../lib/pixel.js';
-
-const STATUS = {
-  pending_payment: 'Awaiting payment', confirmed: 'Confirmed', processing: 'Being prepared', shipped: 'Shipped',
-  delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded', payment_failed: 'Payment failed',
-};
+import { statusLabel } from '../lib/orderStatus.js';
+import OrderTracker from '../components/OrderTracker.jsx';
 
 export default function OrderDone() {
   const [site] = useSite();
@@ -43,7 +40,10 @@ export default function OrderDone() {
               <p className="eyebrow">Order {order.number}</p>
               <h1 className="done__title">{co.thankYouTitle || 'Thank you for your order'}{order.customer.name ? `, ${order.customer.name.split(' ')[0]}` : ''}</h1>
               <p className="done__text">{co.thankYouText}</p>
-              <p className="done__status">Status: <b>{STATUS[order.status] || order.status}</b>{order.paymentMethod === 'cod' ? ' · Pay on delivery' : order.paymentStatus === 'paid' ? ' · Paid' : ''}</p>
+              <p className="done__status">Status: <b>{statusLabel(order.status)}</b>{order.paymentMethod === 'cod' ? ' · Pay on delivery' : order.paymentStatus === 'paid' ? ' · Paid' : ''}</p>
+            </div>
+            <div style={{ maxWidth: 820, margin: '0 auto 30px' }}>
+              <OrderTracker order={order} />
             </div>
             <div className="done__grid">
               <div className="done__box">
