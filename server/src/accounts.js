@@ -10,6 +10,9 @@ const check = (pw, stored) => {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
+export const hashPassword = hash;
+export const checkPassword = check;
+
 export function getAdmin(envPassword) {
   return getDoc('admin') || { username: 'admin', password: hash(envPassword || 'change-me'), updatedAt: new Date().toISOString() };
 }
@@ -37,20 +40,30 @@ export const getCustomers = () => db.customers.all();
 export const normPhone = (p) => String(p || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(-10);
 export const normEmail = (e) => String(e || '').trim().toLowerCase();
 
-export function validateSignup({ name, email, phone }) {
+export function validateSignup({ name, email, phone, password }) {
   const errors = {};
   if (String(name || '').trim().length < 2) errors.name = 'Please enter your full name';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normEmail(email))) errors.email = 'Please enter a valid email';
   if (!/^[6-9]\d{9}$/.test(normPhone(phone))) errors.phone = 'Please enter a valid 10-digit mobile number';
+  if (String(password || '').length < 6) errors.password = 'Password must be at least 6 characters';
   return errors;
 }
 
-export async function createCustomer({ name, email, phone }) {
+export async function createCustomer({ name, email, phone, password, phoneVerified = false }) {
   const p = normPhone(phone), e = normEmail(email);
   if (db.customers.find((c) => c.phone === p)) return { error: 'An account with this mobile number already exists — please log in.', field: 'phone' };
   if (db.customers.find((c) => c.email === e)) return { error: 'An account with this email already exists — please log in.', field: 'email' };
   const now = new Date().toISOString();
-  const c = { id: crypto.randomUUID(), name: String(name).trim().slice(0, 80), email: e, phone: p, phoneVerified: false, createdAt: now, lastLoginAt: now };
+  const c = {
+    id: crypto.randomUUID(),
+    name: String(name).trim().slice(0, 80),
+    email: e,
+    phone: p,
+    ...(password ? { passwordHash: hash(String(password)) } : {}),
+    phoneVerified: !!phoneVerified,
+    createdAt: now,
+    lastLoginAt: now,
+  };
   try { await db.customers.upsert(c); }
   catch (err) { if (err.code === 'ER_DUP_ENTRY') return { error: 'An account with these details already exists — please log in.', field: 'phone' }; throw err; }
   await logActivity(c.id, 'signup', { detail: `${c.name} · ${c.phone}` });
@@ -64,22 +77,21 @@ export const findByPhone = (phone) => db.customers.find((c) => c.phone === normP
 
 export const updateCustomer = (id, patch) => db.customers.update(id, (c) => ({ ...c, ...patch }));
 
-export const publicCustomer = (c) => c && ({ id: c.id, name: c.name, email: c.email, phone: c.phone, phoneVerified: !!c.phoneVerified });
+export const publicCustomer = (c) => c && ({ id: c.id, name: c.name, email: c.email, phone: c.phone, phoneVerified: !!c.phoneVerified, hasPassword: !!c.passwordHash });
 
 /* ---------- phone OTP (ready for an SMS provider; switch on in Admin → Customer accounts) ---------- */
 const otps = new Map(); // phone -> { hash, exp, tries, sentAt }
 
 async function deliverSms(provider, phone, code, cfg) {
-  // Plug a real SMS gateway in here (MSG91, Twilio, Fast2SMS…). Until then, "console" prints the code in the server log for testing.
-  if (provider === 'console') { console.log(`[OTP] ${phone}: ${code}`); return; }
-  if (provider === 'msg91') {
+  if (provider === 'msg91' && cfg.apiKey && cfg.templateId) {
     const r = await fetch('https://control.msg91.com/api/v5/otp?' + new URLSearchParams({ template_id: cfg.templateId, mobile: `91${phone}`, otp: code }), {
       method: 'POST', headers: { authkey: cfg.apiKey, 'Content-Type': 'application/json' },
     });
     if (!r.ok) throw new Error('Could not send the OTP SMS');
-    return;
+    return false;
   }
-  throw new Error('OTP provider is not set up yet');
+  console.log(`[OTP] ${phone}: ${code}`);
+  return true;
 }
 
 export async function sendOtp(phone, cfg) {
@@ -89,7 +101,8 @@ export async function sendOtp(phone, cfg) {
   if (prev && Date.now() - prev.sentAt < 30000) throw new Error('Please wait 30 seconds before asking for a new code');
   const code = String(crypto.randomInt(100000, 1000000));
   otps.set(p, { hash: crypto.createHash('sha256').update(code).digest('hex'), exp: Date.now() + 5 * 60000, tries: 0, sentAt: Date.now() });
-  await deliverSms(cfg.provider, p, code, cfg);
+  const testMode = await deliverSms(cfg.provider, p, code, cfg);
+  return { testOtp: testMode ? code : undefined };
 }
 
 export function checkOtp(phone, code) {

@@ -33,21 +33,33 @@ export function priceCart(items = []) {
 
 const clean = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 
+export function validateAddress(a = {}, prefix = '') {
+  const address = {
+    ...(a.name !== undefined ? { recipientName: clean(a.name, 80) } : {}),
+    ...(a.phone !== undefined ? { phone: clean(a.phone, 20).replace(/\D/g, '').slice(-10) } : {}),
+    line1: clean(a.line1), line2: clean(a.line2), city: clean(a.city, 80), state: clean(a.state, 80), pincode: clean(a.pincode, 10), country: 'India',
+  };
+  const errors = {};
+  const k = (f) => (prefix ? `${prefix}${f[0].toUpperCase()}${f.slice(1)}` : f);
+  if (a.name !== undefined && address.recipientName.length < 2) errors[k('name')] = 'Please enter recipient full name';
+  if (a.phone !== undefined && !/^[6-9]\d{9}$/.test(address.phone)) errors[k('phone')] = 'Please enter a valid 10-digit mobile number';
+  if (address.line1.length < 4) errors[k('line1')] = 'Please enter your address';
+  if (!address.city) errors[k('city')] = 'Please enter your city';
+  if (!address.state) errors[k('state')] = 'Please choose your state';
+  if (!/^[1-9]\d{5}$/.test(address.pincode)) errors[k('pincode')] = 'Please enter a valid 6-digit PIN code';
+  return { address, errors };
+}
+
 export function validateCustomer(c = {}, a = {}) {
   const customer = { name: clean(c.name, 80), email: clean(c.email, 120).toLowerCase(), phone: clean(c.phone, 20).replace(/[^\d+]/g, '') };
-  const address = { line1: clean(a.line1), line2: clean(a.line2), city: clean(a.city, 80), state: clean(a.state, 80), pincode: clean(a.pincode, 10), country: 'India' };
-  const errors = {};
+  const { address, errors } = validateAddress(a);
   if (customer.name.length < 2) errors.name = 'Please enter your full name';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email)) errors.email = 'Please enter a valid email';
   if (!/^(\+?91)?[6-9]\d{9}$/.test(customer.phone)) errors.phone = 'Please enter a valid 10-digit mobile number';
-  if (address.line1.length < 4) errors.line1 = 'Please enter your address';
-  if (!address.city) errors.city = 'Please enter your city';
-  if (!address.state) errors.state = 'Please choose your state';
-  if (!/^[1-9]\d{5}$/.test(address.pincode)) errors.pincode = 'Please enter a valid 6-digit PIN code';
   return { customer, address, errors };
 }
 
-export async function createOrder({ cart, customer, address, paymentMethod, note, customerId }) {
+export async function createOrder({ cart, customer, address, billingAddress, differentShipping = false, paymentMethod, note, customerId }) {
   // numbering happens inside the orders write queue, so two orders at the same moment never share a number
   const order = await db.orders.run(async (write) => {
   const last = db.orders.rows.reduce((m, o) => Math.max(m, Number(String(o.number).replace(/\D/g, '')) || 1000), 1000);
@@ -59,7 +71,9 @@ export async function createOrder({ cart, customer, address, paymentMethod, note
     status: paymentMethod === 'cod' ? 'confirmed' : 'pending_payment',
     paymentMethod,
     payment: { status: paymentMethod === 'cod' ? 'due_on_delivery' : 'pending' },
-    customerId, customer, address, note: clean(note, 500),
+    customerId, customer, address,
+    ...(differentShipping && billingAddress ? { differentShipping: true, billingAddress } : { differentShipping: false }),
+    note: clean(note, 500),
     lines: cart.lines.map(({ stock, ...l }) => l),
     subtotal: cart.subtotal, shipping: cart.shipping, total: cart.total, currency: 'INR',
     history: [{ at: new Date().toISOString(), status: paymentMethod === 'cod' ? 'confirmed' : 'pending_payment' }],
@@ -136,6 +150,8 @@ export async function markPaid(order, payment) {
 export const publicOrderWithId = (o) => ({ id: o.id, token: o.accessToken, ...publicOrder(o) });
 export const publicOrder = (o) => ({
   number: o.number, createdAt: o.createdAt, status: o.status, paymentMethod: o.paymentMethod, paymentStatus: o.payment?.status,
-  customer: { name: o.customer.name, email: o.customer.email }, address: o.address,
+  customer: { name: o.customer.name, email: o.customer.email, phone: o.customer.phone },
+  address: o.address,
+  ...(o.differentShipping && o.billingAddress ? { differentShipping: true, billingAddress: o.billingAddress } : { differentShipping: false }),
   lines: o.lines, subtotal: o.subtotal, shipping: o.shipping, total: o.total,
 });

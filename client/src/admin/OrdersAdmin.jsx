@@ -84,7 +84,17 @@ export default function OrdersAdmin({ onAuthError }) {
               <p>{open.customer.name}<br /><a href={`mailto:${open.customer.email}`}>{open.customer.email}</a><br /><a href={`tel:${open.customer.phone}`}>{open.customer.phone}</a>
                 {' · '}<a href={`https://wa.me/${open.customer.phone.replace(/\D/g, '').replace(/^(\d{10})$/, '91$1')}`} target="_blank" rel="noreferrer">WhatsApp</a></p>
               <h3>Deliver to</h3>
-              <p>{open.address.line1}{open.address.line2 && <>, {open.address.line2}</>}<br />{open.address.city}, {open.address.state} {open.address.pincode}</p>
+              <p>
+                {open.address.recipientName && <><b>{open.address.recipientName}</b><br /></>}
+                {open.address.phone && <>Mobile: {open.address.phone} {open.address.phoneVerified ? '✓' : ''}<br /></>}
+                {open.address.line1}{open.address.line2 && <>, {open.address.line2}</>}<br />{open.address.city}, {open.address.state} {open.address.pincode}
+              </p>
+              {open.differentShipping && open.billingAddress && (
+                <>
+                  <h3>Billing address</h3>
+                  <p>{open.billingAddress.line1}{open.billingAddress.line2 && <>, {open.billingAddress.line2}</>}<br />{open.billingAddress.city}, {open.billingAddress.state} {open.billingAddress.pincode}</p>
+                </>
+              )}
               {open.note && <><h3>Customer note</h3><p>{open.note}</p></>}
               <h3>Items</h3>
               {open.lines.map((l) => (

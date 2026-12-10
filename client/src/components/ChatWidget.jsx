@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import SocialIcon from './SocialIcon.jsx';
+import PhoneVerify from './PhoneVerify.jsx';
 import { IconClose, IconChevron, IconArrow } from './Icons.jsx';
 
 /*
@@ -31,11 +32,12 @@ export default function ChatWidget({ chat }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState('menu'); // menu | email | appointment | done
   const [f, setF] = useState({ name: '', email: '', phone: '', message: '', preferredDate: '', preferredTime: '', mode: '' });
+  const [phoneToken, setPhoneToken] = useState('');
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [doneText, setDoneText] = useState('');
 
-  useEffect(() => { if (!open) { const t = setTimeout(() => { setView('menu'); setErrors({}); }, 350); return () => clearTimeout(t); } }, [open]);
+  useEffect(() => { if (!open) { const t = setTimeout(() => { setView('menu'); setErrors({}); setPhoneToken(''); }, 350); return () => clearTimeout(t); } }, [open]);
   useEffect(() => {
     const show = () => setOpen(true);
     window.addEventListener('leon:open-chat', show);
@@ -48,7 +50,7 @@ export default function ChatWidget({ chat }) {
   }, []);
 
   if (!chat?.enabled || /^\/(checkout|admin)/.test(pathname)) return null;
-  const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
+  const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); if (k === 'phone') setPhoneToken(''); };
   const closed = String(chat.closedDays || '').toLowerCase();
 
   const send = async (topic) => {
@@ -56,7 +58,8 @@ export default function ChatWidget({ chat }) {
     if (f.name.trim().length < 2) e.name = 'Please enter your name';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) e.email = 'Please enter a valid email';
     if (topic === 'Appointment') {
-      if (!/^(\+?91)?[6-9]\d{9}$/.test(f.phone.replace(/\s/g, ''))) e.phone = 'Please enter a valid 10-digit mobile number';
+      if (!/^[6-9]\d{9}$/.test(f.phone.replace(/\D/g, '').slice(-10))) e.phone = 'Please enter a valid 10-digit mobile number';
+      else if (!phoneToken) e.phone = 'Please verify your mobile number with OTP';
       if (!f.preferredDate) e.preferredDate = 'Please choose a date';
       else if (closed && closed.includes(DAYS[new Date(f.preferredDate).getDay()].toLowerCase())) e.preferredDate = `We are closed on ${chat.closedDays} — please choose another day`;
       if (!f.preferredTime) e.preferredTime = 'Please choose a time';
@@ -137,10 +140,19 @@ export default function ChatWidget({ chat }) {
             <form className="cw__form" onSubmit={(e) => { e.preventDefault(); send('Appointment'); }} noValidate>
               {chat.appointmentIntro && <p className="cw__greet">{chat.appointmentIntro}</p>}
               <Field label="Your name" error={errors.name}><input value={f.name} onChange={(e) => set('name', e.target.value)} autoComplete="name" /></Field>
-              <div className="cw__two">
-                <Field label="Mobile" error={errors.phone}><input type="tel" inputMode="tel" value={f.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" /></Field>
-                <Field label="Email" error={errors.email}><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" /></Field>
-              </div>
+              <Field label="Your name" error={errors.name}><input value={f.name} onChange={(e) => set('name', e.target.value)} autoComplete="name" /></Field>
+              <PhoneVerify
+                compact
+                label="Mobile"
+                name="cwPhone"
+                value={f.phone}
+                onChange={(v) => set('phone', v)}
+                verifiedToken={phoneToken}
+                onVerified={(tok) => { setPhoneToken(tok); setErrors((er) => ({ ...er, phone: undefined })); }}
+                purpose="verify"
+                error={errors.phone}
+              />
+              <Field label="Email" error={errors.email}><input type="email" value={f.email} onChange={(e) => set('email', e.target.value)} autoComplete="email" /></Field>
               {chat.appointmentModes?.length > 0 && (
                 <div className="cw-f"><span>Type of appointment</span>
                   <div className="cw__modes">

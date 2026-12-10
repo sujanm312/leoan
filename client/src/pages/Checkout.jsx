@@ -8,7 +8,8 @@ import { sized } from '../lib/img.js';
 import { track } from '../lib/pixel.js';
 import { IconLock, IconChevron } from '../components/Icons.jsx';
 import AccountForm from '../components/AccountForm.jsx';
-import { useAccount, signOut } from '../lib/account.js';
+import PhoneVerify from '../components/PhoneVerify.jsx';
+import { useAccount, signOut, refreshAccount } from '../lib/account.js';
 
 const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 const FORM_KEY = 'leon_checkout_form';
@@ -46,6 +47,9 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [showItems, setShowItems] = useState(false);
+  const [differentShipping, setDifferentShipping] = useState(false);
+  const [shipPhoneToken, setShipPhoneToken] = useState('');
+  const [accountPhoneToken, setAccountPhoneToken] = useState('');
   const { customer, loaded } = useAccount();
 
   // fill the name from the account the first time
@@ -58,7 +62,11 @@ export default function Checkout() {
   useEffect(() => { if (settings && !pay.razorpay?.enabled && pay.cod?.enabled) setMethod('cod'); }, [settings]); // eslint-disable-line
   useEffect(() => { if (quote?.total) track('InitiateCheckout', { value: quote.total, currency: 'INR', num_items: items.length }); }, [!!quote]); // eslint-disable-line
 
-  const set = (k, v) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
+  const set = (k, v) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    setErrors((e) => ({ ...e, [k]: undefined }));
+    if (k === 'shipPhone') setShipPhoneToken('');
+  };
   const f = (k) => form[k] || '';
 
   if (!items.length && !busy) {
@@ -73,13 +81,27 @@ export default function Checkout() {
 
   const validate = () => {
     const e = {};
+    if (customer && !customer.phoneVerified && !accountPhoneToken) {
+      e.accountPhone = 'Please verify your mobile number with OTP first';
+    }
     if (!f('name').trim() || f('name').trim().length < 2) e.name = 'Please enter your full name';
     if (f('line1').trim().length < 4) e.line1 = 'Please enter your address';
     if (!f('city').trim()) e.city = 'Please enter your city';
     if (!f('state')) e.state = 'Please choose your state';
     if (!/^[1-9]\d{5}$/.test(f('pincode'))) e.pincode = 'Enter a valid 6-digit PIN code';
+
+    if (differentShipping) {
+      if (!f('shipName').trim() || f('shipName').trim().length < 2) e.shipName = 'Please enter recipient full name';
+      if (!/^[6-9]\d{9}$/.test(f('shipPhone'))) e.shipPhone = 'Please enter a valid 10-digit mobile number';
+      else if (!shipPhoneToken) e.shipPhone = 'Please verify the shipping mobile number with OTP';
+      if (f('shipLine1').trim().length < 4) e.shipLine1 = 'Please enter the shipping address';
+      if (!f('shipCity').trim()) e.shipCity = 'Please enter the city';
+      if (!f('shipState')) e.shipState = 'Please choose the state';
+      if (!/^[1-9]\d{5}$/.test(f('shipPincode'))) e.shipPincode = 'Enter a valid 6-digit PIN code';
+    }
+
     setErrors(e);
-    if (Object.keys(e).length) document.querySelector('.cf.has-error, [name="' + Object.keys(e)[0] + '"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (Object.keys(e).length) document.querySelector('.cf.has-error, .pv__err, [name="' + Object.keys(e)[0] + '"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return !Object.keys(e).length;
   };
 
@@ -94,10 +116,26 @@ export default function Checkout() {
     if (!validate()) return;
     setBusy(true);
     try {
+      const billingAddress = { line1: f('line1'), line2: f('line2'), city: f('city'), state: f('state'), pincode: f('pincode') };
       const res = await api.checkout({
         items: items.map(({ variantId, qty }) => ({ variantId, qty })),
         customer: { name: f('name') },
-        address: { line1: f('line1'), line2: f('line2'), city: f('city'), state: f('state'), pincode: f('pincode') },
+        address: billingAddress,
+        billingAddress,
+        differentShipping,
+        ...(differentShipping ? {
+          shippingAddress: {
+            name: f('shipName'),
+            phone: f('shipPhone'),
+            line1: f('shipLine1'),
+            line2: f('shipLine2'),
+            city: f('shipCity'),
+            state: f('shipState'),
+            pincode: f('shipPincode'),
+          },
+          shippingPhoneToken: shipPhoneToken,
+        } : {}),
+        ...(accountPhoneToken ? { accountPhoneToken } : {}),
         paymentMethod: method, note: f('note'),
       });
       if (res.method === 'cod') return finish(res.orderId, res.token);
@@ -146,17 +184,42 @@ export default function Checkout() {
             {!loaded ? null : !customer ? (
               <AccountForm intro="An account is needed to place your order — it takes a few seconds and lets you follow your delivery." />
             ) : (
-              <div className="co__acct">
-                <span className="co__avatar">{customer.name.slice(0, 1).toUpperCase()}</span>
-                <span><b>{customer.name}</b><small>{customer.email} · +91 {customer.phone}</small></span>
-                <button className="acct__link" onClick={signOut}>Not you?</button>
-              </div>
+              <>
+                <div className="co__acct">
+                  <span className="co__avatar">{customer.name.slice(0, 1).toUpperCase()}</span>
+                  <span>
+                    <b>{customer.name}</b>
+                    <small>{customer.email} · +91 {customer.phone} {customer.phoneVerified && <span className="acct__ok">✓ verified</span>}</small>
+                  </span>
+                  <button className="acct__link" onClick={signOut}>Not you?</button>
+                </div>
+                {!customer.phoneVerified && (
+                  <div className="co__verify">
+                    <PhoneVerify
+                      label="Verify your mobile number"
+                      name="accountPhone"
+                      value={customer.phone}
+                      readOnlyPhone
+                      verifiedToken={accountPhoneToken}
+                      onVerified={async (tok) => {
+                        setAccountPhoneToken(tok);
+                        setErrors((er) => ({ ...er, accountPhone: undefined }));
+                        if (tok) {
+                          try { await api.verifyAccountPhone({ phone: customer.phone, phoneToken: tok }); await refreshAccount(); } catch {}
+                        }
+                      }}
+                      purpose="verify"
+                      error={errors.accountPhone}
+                    />
+                  </div>
+                )}
+              </>
             )}
           </section>
 
           <fieldset className="co__rest" disabled={!customer} aria-disabled={!customer}>
           <section className="co__step">
-            <h2><span>2</span> Delivery address</h2>
+            <h2><span>2</span> Order / Billing address</h2>
             <Field label="Full name" name="name" autoComplete="name" value={f('name')} onChange={set} error={errors.name} />
             <Field label="House / flat, street" name="line1" autoComplete="address-line1" value={f('line1')} onChange={set} error={errors.line1} />
             <Field label="Landmark, area (optional)" name="line2" autoComplete="address-line2" value={f('line2')} onChange={set} />
@@ -170,6 +233,42 @@ export default function Checkout() {
                 {STATES.map((s) => <option key={s}>{s}</option>)}
               </select>
             </Field>
+
+            <label className="co__diff">
+              <input type="checkbox" checked={differentShipping} onChange={(e) => setDifferentShipping(e.target.checked)} />
+              <span>Ship to a different address?</span>
+            </label>
+
+            {differentShipping && (
+              <div className="co__shipbox">
+                <h3>Shipping address</h3>
+                <Field label="Recipient full name" name="shipName" autoComplete="shipping name" value={f('shipName')} onChange={set} error={errors.shipName} />
+                <PhoneVerify
+                  label="Shipping mobile number"
+                  name="shipPhone"
+                  value={f('shipPhone')}
+                  onChange={(v) => set('shipPhone', v)}
+                  verifiedToken={shipPhoneToken}
+                  onVerified={(tok) => { setShipPhoneToken(tok); setErrors((er) => ({ ...er, shipPhone: undefined })); }}
+                  purpose="shipping"
+                  error={errors.shipPhone}
+                  onClearError={() => setErrors((er) => ({ ...er, shipPhone: undefined }))}
+                />
+                <Field label="House / flat, street" name="shipLine1" autoComplete="shipping address-line1" value={f('shipLine1')} onChange={set} error={errors.shipLine1} />
+                <Field label="Landmark, area (optional)" name="shipLine2" autoComplete="shipping address-line2" value={f('shipLine2')} onChange={set} />
+                <div className="cf-row">
+                  <Field label="City" name="shipCity" autoComplete="shipping address-level2" value={f('shipCity')} onChange={set} error={errors.shipCity} half />
+                  <Field label="PIN code" name="shipPincode" autoComplete="shipping postal-code" inputMode="numeric" maxLength={6} value={f('shipPincode')} onChange={(k, v) => set(k, v.replace(/\D/g, ''))} error={errors.shipPincode} half />
+                </div>
+                <Field label="State" name="shipState" value={f('shipState')} error={errors.shipState}>
+                  <select name="shipState" value={f('shipState')} onChange={(e) => set('shipState', e.target.value)} autoComplete="shipping address-level1">
+                    <option value="" />
+                    {STATES.map((s) => <option key={s}>{s}</option>)}
+                  </select>
+                </Field>
+              </div>
+            )}
+
             <p className="co__country">Delivering within India</p>
           </section>
 

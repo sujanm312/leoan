@@ -217,3 +217,4 @@ export async function convertGtsToGlb(file) {
   const glbName = (file.name || 'model.gts').replace(/\.gts$/i, '') + '.glb';
   return new File([out], glbName, { type: 'model/gltf-binary' });
 }
+

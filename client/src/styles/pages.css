@@ -218,6 +218,29 @@
 .acct__switch .acct__link { margin-top: 0; font-size: 14px; color: var(--ink); font-weight: 500; }
 .loginask { z-index: 150; }
 .acct__ok { color: var(--primary); font-size: 13px; }
+.acct__warn { color: #b45309; font-size: 13px; margin-left: 6px; }
+.acct__link--left { justify-self: start; margin: 0 0 6px; }
+.acct__methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.acct__methods button { padding: 10px 8px; border: 1px solid #e2dfd7; background: #fbfaf8; font: 500 10px/1.2 var(--f-brand); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); transition: .2s; }
+.acct__methods button.on { border-color: var(--primary); background: var(--primary); color: #fff; }
+.pv { display: grid; gap: 6px; margin-bottom: 10px; }
+.pv__row, .pv__otp { display: flex; align-items: stretch; gap: 8px; }
+.pv__input { flex: 1; margin-bottom: 0 !important; min-width: 0; }
+.pv__btn { flex: none; padding: 0 14px; min-height: 48px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 500 10px/1 var(--f-brand); letter-spacing: .14em; text-transform: uppercase; transition: background .2s, color .2s; white-space: nowrap; }
+.pv__btn:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.pv__btn:disabled { opacity: .45; cursor: not-allowed; }
+.pv__btn--verify { background: var(--primary); border-color: var(--primary); color: #fff; }
+.pv__btn--verify:hover:not(:disabled) { opacity: .9; background: var(--primary); }
+.pv__badge { display: inline-flex; align-items: center; padding: 0 12px; background: #edf5ee; border: 1px solid #b9d7bc; color: var(--primary); font: 500 11px/1 var(--f-brand); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.pv__test { margin: 2px 0 0; padding: 7px 10px; background: #fbf8f1; border: 1px dashed var(--accent); font: 400 13px/1.4 var(--f-serif); color: var(--ink); }
+.pv__note { margin: 2px 0 0; font: 400 13px/1.4 var(--f-serif); color: var(--primary); }
+.pv__err { margin-top: 0; }
+.pv--compact .pv__btn { min-height: 40px; padding: 0 10px; font-size: 9px; }
+.co__verify { margin-top: 12px; }
+.co__diff { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; font: 500 12px/1.2 var(--f-brand); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); cursor: pointer; }
+.co__diff input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+.co__shipbox { margin-top: 14px; padding: 18px; border: 1px solid #e6e4de; background: #fbfaf8; }
+.co__shipbox h3 { margin: 0 0 14px; font: 500 12px/1 var(--f-brand); letter-spacing: .14em; text-transform: uppercase; color: var(--primary); }
 .acctpage__form { max-width: 440px; margin: 0 auto; }
 .acctpage__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; max-width: 1100px; margin: 0 auto; align-items: start; }
 .acctorder { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #ebe9e3; font: 400 14px var(--f-body); }

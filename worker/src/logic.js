@@ -139,24 +139,38 @@ export function priceCart(allProducts, items = [], settings) {
 }
 
 const clean = (v, max = 200) => String(v ?? '').trim().slice(0, max);
+export function validateAddress(a = {}, prefix = '') {
+  const address = {
+    ...(a.name !== undefined ? { recipientName: clean(a.name, 80) } : {}),
+    ...(a.phone !== undefined ? { phone: clean(a.phone, 20).replace(/\D/g, '').slice(-10) } : {}),
+    line1: clean(a.line1), line2: clean(a.line2), city: clean(a.city, 80), state: clean(a.state, 80), pincode: clean(a.pincode, 10), country: 'India',
+  };
+  const errors = {};
+  const k = (f) => (prefix ? `${prefix}${f[0].toUpperCase()}${f.slice(1)}` : f);
+  if (a.name !== undefined && address.recipientName.length < 2) errors[k('name')] = 'Please enter recipient full name';
+  if (a.phone !== undefined && !/^[6-9]\d{9}$/.test(address.phone)) errors[k('phone')] = 'Please enter a valid 10-digit mobile number';
+  if (address.line1.length < 4) errors[k('line1')] = 'Please enter your address';
+  if (!address.city) errors[k('city')] = 'Please enter your city';
+  if (!address.state) errors[k('state')] = 'Please choose your state';
+  if (!/^[1-9]\d{5}$/.test(address.pincode)) errors[k('pincode')] = 'Please enter a valid 6-digit PIN code';
+  return { address, errors };
+}
+
 export function validateCustomer(c = {}, a = {}) {
   const customer = { name: clean(c.name, 80), email: clean(c.email, 120).toLowerCase(), phone: clean(c.phone, 20).replace(/[^\d+]/g, '') };
-  const address = { line1: clean(a.line1), line2: clean(a.line2), city: clean(a.city, 80), state: clean(a.state, 80), pincode: clean(a.pincode, 10), country: 'India' };
-  const errors = {};
+  const { address, errors } = validateAddress(a);
   if (customer.name.length < 2) errors.name = 'Please enter your full name';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email)) errors.email = 'Please enter a valid email';
   if (!/^(\+?91)?[6-9]\d{9}$/.test(customer.phone)) errors.phone = 'Please enter a valid 10-digit mobile number';
-  if (address.line1.length < 4) errors.line1 = 'Please enter your address';
-  if (!address.city) errors.city = 'Please enter your city';
-  if (!address.state) errors.state = 'Please choose your state';
-  if (!/^[1-9]\d{5}$/.test(address.pincode)) errors.pincode = 'Please enter a valid 6-digit PIN code';
   return { customer, address, errors };
 }
 
 // What the customer sees on the confirmation page.
 export const publicOrder = (o) => ({
   number: o.number, createdAt: o.createdAt, status: o.status, paymentMethod: o.paymentMethod, paymentStatus: o.payment?.status,
-  customer: { name: o.customer.name, email: o.customer.email }, address: o.address,
+  customer: { name: o.customer.name, email: o.customer.email, phone: o.customer.phone },
+  address: o.address,
+  ...(o.differentShipping && o.billingAddress ? { differentShipping: true, billingAddress: o.billingAddress } : { differentShipping: false }),
   lines: o.lines, subtotal: o.subtotal, shipping: o.shipping, total: o.total,
 });
 export const publicOrderWithId = (o) => ({ id: o.id, token: o.accessToken, ...publicOrder(o) });
@@ -164,14 +178,15 @@ export const publicOrderWithId = (o) => ({ id: o.id, token: o.accessToken, ...pu
 /* ---------- accounts ---------- */
 export const normPhone = (p) => String(p || '').replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(-10);
 export const normEmail = (e) => String(e || '').trim().toLowerCase();
-export function validateSignup({ name, email, phone }) {
+export function validateSignup({ name, email, phone, password }) {
   const errors = {};
   if (String(name || '').trim().length < 2) errors.name = 'Please enter your full name';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normEmail(email))) errors.email = 'Please enter a valid email';
   if (!/^[6-9]\d{9}$/.test(normPhone(phone))) errors.phone = 'Please enter a valid 10-digit mobile number';
+  if (String(password || '').length < 6) errors.password = 'Password must be at least 6 characters';
   return errors;
 }
-export const publicCustomer = (c) => c && ({ id: c.id, name: c.name, email: c.email, phone: c.phone, phoneVerified: !!c.phoneVerified });
+export const publicCustomer = (c) => c && ({ id: c.id, name: c.name, email: c.email, phone: c.phone, phoneVerified: !!c.phoneVerified, hasPassword: !!c.passwordHash });
 
 // contact / appointment form
 export function cleanMessage(m) {

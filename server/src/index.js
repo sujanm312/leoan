@@ -11,12 +11,12 @@ import { readHome, writeHome } from './store.js';
 import { getProducts, saveProducts, saveProduct, getCategories, saveCategories, toCard, validateProduct, slugify } from './catalog.js';
 import { getSettings, maskedSettings, applyAdminSettings, publicSettings } from './settings.js';
 import {
-  getOrders, findOrder, priceCart, validateCustomer, createOrder, updateOrder, createRazorpayOrder, verifyPaymentSignature,
+  getOrders, findOrder, priceCart, validateAddress, validateCustomer, createOrder, updateOrder, createRazorpayOrder, verifyPaymentSignature,
   verifyWebhookSignature, markPaid, publicOrder, publicOrderWithId, ORDER_STATUSES,
 } from './orders.js';
 import {
   verifyAdmin, changeAdmin, adminUsername, ensureAdmin, getCustomers, validateSignup, createCustomer, findCustomer, findByPhone, updateCustomer,
-  publicCustomer, normPhone, normEmail, sendOtp, checkOtp, addSubscriber, getSubscribers,
+  publicCustomer, normPhone, normEmail, sendOtp, checkOtp, hashPassword, checkPassword, addSubscriber, getSubscribers,
 } from './accounts.js';
 import { getPages, savePages, addMessage, getMessages, updateMessage, deleteMessage } from './pages.js';
 import { initDb, getActivity, saveHistory, logActivity } from './db.js';
@@ -135,40 +135,83 @@ app.put('/api/admin/account', requireAdmin, async (req, res) => {
   res.json({ ok: true, username: adminUsername(ADMIN_PASSWORD) });
 });
 
-// --- customer accounts (name + email + phone; phone OTP can be switched on later) ---
+const verifyPhoneToken = (token, phone) => {
+  const t = verify(String(token || ''));
+  return !!(t && t.role === 'phone_verify' && t.phone === normPhone(phone));
+};
+
+// --- customer accounts (name + email + verified phone + password) ---
 app.post('/api/account/signup', async (req, res) => {
   if (limited(`signup:${req.ip}`, 20)) return res.status(429).json({ error: 'Too many attempts — please try again later' });
-  const errors = validateSignup(req.body || {});
+  const b = req.body || {};
+  const errors = validateSignup(b);
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Please check your details', fields: errors });
-  const otp = getSettings().accounts.otp;
-  if (otp.enabled) {
-    const e = checkOtp(req.body.phone, req.body.otp);
+  const p = normPhone(b.phone);
+  const tokenOk = verifyPhoneToken(b.phoneToken, p);
+  if (!tokenOk) {
+    const e = checkOtp(p, b.otp);
     if (e) return res.status(400).json({ error: e, fields: { otp: e } });
   }
-  const r = await createCustomer(req.body);
+  const r = await createCustomer({ ...b, phoneVerified: true });
   if (r.error) return res.status(409).json({ error: r.error, fields: { [r.field]: r.error } });
-  if (otp.enabled) await updateCustomer(r.customer.id, { phoneVerified: true });
   res.json({ token: customerToken(r.customer), customer: publicCustomer(findCustomer(r.customer.id)) });
 });
 app.post('/api/account/otp', async (req, res) => {
   const cfg = getSettings().accounts.otp;
-  if (!cfg.enabled) return res.status(400).json({ error: 'OTP is not switched on' });
-  if (limited(`otp:${normPhone(req.body?.phone)}`, 5) || limited(`otpip:${req.ip}`, 15)) return res.status(429).json({ error: 'Too many codes requested — please try later' });
-  try { await sendOtp(req.body?.phone, cfg); res.json({ ok: true }); } catch (e) { res.status(400).json({ error: e.message }); }
+  const { phone, purpose } = req.body || {};
+  const p = normPhone(phone);
+  if (limited(`otp:${p}`, 8) || limited(`otpip:${req.ip}`, 25)) return res.status(429).json({ error: 'Too many codes requested — please try later' });
+  if (!/^[6-9]\d{9}$/.test(p)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number', fields: { phone: 'Please enter a valid 10-digit mobile number' } });
+  if (purpose === 'signup' && findByPhone(p)) return res.status(409).json({ error: 'An account with this mobile number already exists — please log in.', fields: { phone: 'An account with this mobile number already exists — please log in.' } });
+  if (purpose === 'login' && !findByPhone(p)) return res.status(404).json({ error: 'No account with this mobile number — please sign up.', fields: { phone: 'No account with this mobile number — please sign up.' } });
+  try {
+    const { testOtp } = await sendOtp(p, cfg);
+    res.json({ ok: true, ...(testOtp ? { testOtp } : {}) });
+  } catch (e) { res.status(400).json({ error: e.message }); }
 });
-// log in: with OTP on → phone + code; until then → phone + the email used at sign-up
+app.post('/api/account/verify-otp', (req, res) => {
+  if (limited(`votp:${req.ip}`, 25)) return res.status(429).json({ error: 'Too many attempts — please wait a few minutes' });
+  const p = normPhone(req.body?.phone);
+  if (!/^[6-9]\d{9}$/.test(p)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number', fields: { phone: 'Please enter a valid 10-digit mobile number' } });
+  const e = checkOtp(p, req.body?.otp);
+  if (e) return res.status(400).json({ error: e, fields: { otp: e } });
+  const phoneToken = sign({ role: 'phone_verify', phone: p, exp: Date.now() + 30 * 60000 });
+  res.json({ ok: true, phone: p, phoneToken });
+});
+app.post('/api/account/verify-phone', async (req, res) => {
+  const c = customerFrom(req);
+  if (!c) return res.status(401).json({ error: 'Please log in' });
+  const p = normPhone(req.body?.phone || c.phone);
+  if (!/^[6-9]\d{9}$/.test(p)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number' });
+  if (p !== c.phone && findByPhone(p)) return res.status(409).json({ error: 'This mobile number is already used by another account' });
+  if (!verifyPhoneToken(req.body?.phoneToken, p)) {
+    const e = checkOtp(p, req.body?.otp);
+    if (e) return res.status(400).json({ error: e, fields: { otp: e } });
+  }
+  const updated = await updateCustomer(c.id, { phone: p, phoneVerified: true });
+  res.json({ ok: true, customer: publicCustomer(updated) });
+});
+// log in: mobile + OTP OR mobile + password
 app.post('/api/account/login', async (req, res) => {
   if (limited(`login:${req.ip}`, 15)) return res.status(429).json({ error: 'Too many attempts — please wait a few minutes' });
-  const c = findByPhone(req.body?.phone);
-  const otp = getSettings().accounts.otp;
-  if (otp.enabled) {
-    const e = checkOtp(req.body?.phone, req.body?.otp);
-    if (e || !c) return res.status(401).json({ error: e || 'No account with this number — please create one' });
-    await updateCustomer(c.id, { phoneVerified: true });
-  } else if (!c || c.email !== normEmail(req.body?.email)) {
-    return res.status(401).json({ error: 'Mobile number and email do not match an account' });
+  const b = req.body || {};
+  const p = normPhone(b.phone);
+  if (!/^[6-9]\d{9}$/.test(p)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number', fields: { phone: 'Please enter a valid 10-digit mobile number' } });
+  const c = findByPhone(p);
+  if (!c) return res.status(401).json({ error: 'No account with this mobile number — please sign up.', fields: { phone: 'No account with this mobile number — please sign up.' } });
+  const useOtp = b.mode === 'otp' || (!!b.otp && !b.password) || !!b.phoneToken;
+  if (useOtp) {
+    if (!verifyPhoneToken(b.phoneToken, p)) {
+      const e = checkOtp(p, b.otp);
+      if (e) return res.status(401).json({ error: e, fields: { otp: e } });
+    }
+    await updateCustomer(c.id, { phoneVerified: true, lastLoginAt: new Date().toISOString() });
+  } else {
+    const pw = String(b.password || '');
+    if (!c.passwordHash) return res.status(401).json({ error: 'No password set on this account yet — please log in with OTP.', fields: { password: 'Log in with OTP to verify and set a password.' } });
+    if (!pw || !checkPassword(pw, c.passwordHash)) return res.status(401).json({ error: 'Incorrect mobile number or password', fields: { password: 'Incorrect password' } });
+    await updateCustomer(c.id, { lastLoginAt: new Date().toISOString() });
   }
-  await updateCustomer(c.id, { lastLoginAt: new Date().toISOString() });
   await logActivity(c.id, 'login');
   res.json({ token: customerToken(c), customer: publicCustomer(findCustomer(c.id)) });
 });
@@ -181,9 +224,25 @@ app.get('/api/account/me', (req, res) => {
 app.put('/api/account/me', async (req, res) => {
   const c = customerFrom(req);
   if (!c) return res.status(401).json({ error: 'Please log in' });
-  const name = String(req.body?.name || '').trim();
-  if (name.length < 2) return res.status(400).json({ error: 'Please enter your full name' });
-  res.json({ customer: publicCustomer(await updateCustomer(c.id, { name: name.slice(0, 80) })) });
+  const patch = {};
+  if (req.body?.name !== undefined) {
+    const name = String(req.body.name || '').trim();
+    if (name.length < 2) return res.status(400).json({ error: 'Please enter your full name' });
+    patch.name = name.slice(0, 80);
+  }
+  if (req.body?.password !== undefined && String(req.body.password) !== '') {
+    const pw = String(req.body.password);
+    if (pw.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    patch.passwordHash = hashPassword(pw);
+  }
+  if (req.body?.phoneToken && req.body?.phone) {
+    const p = normPhone(req.body.phone);
+    if (!verifyPhoneToken(req.body.phoneToken, p)) return res.status(400).json({ error: 'Mobile verification expired — please verify again' });
+    if (p !== c.phone && findByPhone(p)) return res.status(409).json({ error: 'This mobile number is already used by another account' });
+    patch.phone = p;
+    patch.phoneVerified = true;
+  }
+  res.json({ customer: publicCustomer(await updateCustomer(c.id, patch)) });
 });
 
 // --- saved bag + wish list of the signed-in customer (adding needs an account) ---
@@ -392,22 +451,35 @@ app.get('/api/instagram', async (_req, res) => {
 app.post('/api/cart/quote', (req, res) => res.json(priceCart(req.body?.items)));
 
 app.post('/api/checkout', async (req, res) => {
-  const { items, address: a, paymentMethod, note } = req.body || {};
-  const account = customerFrom(req);
+  const { items, address: a, billingAddress: bAddr, shippingAddress: sAddr, differentShipping, shippingPhoneToken, accountPhoneToken, paymentMethod, note } = req.body || {};
+  let account = customerFrom(req);
   if (!account) return res.status(401).json({ error: 'Please create an account or log in to place your order', needAccount: true });
+  if (!account.phoneVerified) {
+    if (verifyPhoneToken(accountPhoneToken, account.phone)) account = await updateCustomer(account.id, { phoneVerified: true });
+    else return res.status(400).json({ error: 'Please verify your mobile number with OTP before placing your order', fields: { accountPhone: 'Verify your mobile number' } });
+  }
   const c = { name: req.body?.customer?.name || account.name, email: account.email, phone: account.phone };
   const settings = getSettings();
   const cart = priceCart(items);
   if (!cart.lines.length) return res.status(400).json({ error: 'Your bag is empty' });
   if (cart.problems.length) return res.status(409).json({ error: 'Some pieces in your bag changed', problems: cart.problems, cart });
-  const { customer, address, errors } = validateCustomer(c, a);
+  const { customer, address: billing, errors } = validateCustomer(c, bAddr || a);
+  let shipping = { ...billing, recipientName: customer.name, phone: account.phone, phoneVerified: true };
+  if (differentShipping) {
+    const sh = validateAddress(sAddr || {}, 'ship');
+    Object.assign(errors, sh.errors);
+    if (!sh.errors.shipPhone && !verifyPhoneToken(shippingPhoneToken, sh.address.phone)) {
+      errors.shipPhone = 'Please verify the shipping mobile number with OTP';
+    }
+    shipping = { ...sh.address, phoneVerified: true };
+  }
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Please check your details', fields: errors });
   const rz = settings.payments.razorpay;
   const method = paymentMethod === 'cod' ? 'cod' : 'razorpay';
   if (method === 'cod' && !settings.payments.cod.enabled) return res.status(400).json({ error: 'Cash on delivery is not available' });
   if (method === 'razorpay' && !(rz.enabled && rz.keyId && rz.keySecret)) return res.status(400).json({ error: 'Online payment is not set up yet. Please contact us to complete your order.' });
 
-  const order = await createOrder({ cart, customer, address, paymentMethod: method, note, customerId: account.id });
+  const order = await createOrder({ cart, customer, address: shipping, billingAddress: billing, differentShipping: !!differentShipping, paymentMethod: method, note, customerId: account.id });
   await clearOrdered(account.id, cart.lines.map((l) => l.variantId));
   if (method === 'cod') return res.json({ orderId: order.id, number: order.number, token: order.accessToken, method });
   try {

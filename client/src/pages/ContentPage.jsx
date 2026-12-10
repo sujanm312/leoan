@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import SiteLayout, { useSite } from '../components/SiteLayout.jsx';
 import { StyledTitle, Eyebrow } from '../components/StyledText.jsx';
 import SocialIcon from '../components/SocialIcon.jsx';
+import PhoneVerify from '../components/PhoneVerify.jsx';
 import { IconArrow, IconPhone, IconPin } from '../components/Icons.jsx';
 import { api } from '../lib/api.js';
 import { sized, srcSet } from '../lib/img.js';
@@ -68,12 +69,18 @@ function Blocks({ blocks = [] }) {
 function Contact({ page, site }) {
   const c = page.contact || {};
   const [f, setF] = useState({ name: '', email: '', phone: '', topic: 'Order', orderNumber: '', message: '' });
+  const [phoneToken, setPhoneToken] = useState('');
   const [errors, setErrors] = useState({});
   const [state, setState] = useState('');
-  const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); };
+  const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); if (k === 'phone') setPhoneToken(''); };
   const submit = async (e) => {
-    e.preventDefault(); setState('busy');
-    try { await api.contact(f); setState('done'); } catch (e2) { setErrors(e2.fields || {}); setState(e2.fields ? '' : e2.message); }
+    e.preventDefault();
+    if (f.phone.trim() && !phoneToken) {
+      setErrors((er) => ({ ...er, phone: 'Please verify your mobile number with OTP (or leave mobile blank)' }));
+      return;
+    }
+    setState('busy');
+    try { await api.contact({ ...f, ...(phoneToken ? { phoneToken } : {}) }); setState('done'); } catch (e2) { setErrors(e2.fields || {}); setState(e2.fields ? '' : e2.message); }
   };
   const field = (k, label, props = {}) => (
     <label className={`cf ${errors[k] ? 'has-error' : ''} ${f[k] ? 'has-value' : ''}`}>
@@ -135,10 +142,17 @@ function Contact({ page, site }) {
         ) : (
           <form className="cp-form" onSubmit={submit} noValidate>
             {field('name', 'Full name', { autoComplete: 'name' })}
-            <div className="cf-row">
-              {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
-              {field('phone', 'Mobile (optional)', { type: 'tel', inputMode: 'tel', autoComplete: 'tel' })}
-            </div>
+            {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
+            <PhoneVerify
+              label="Mobile (optional)"
+              name="phone"
+              value={f.phone}
+              onChange={(v) => set('phone', v)}
+              verifiedToken={phoneToken}
+              onVerified={(tok) => { setPhoneToken(tok); setErrors((er) => ({ ...er, phone: undefined })); }}
+              purpose="verify"
+              error={errors.phone}
+            />
             <label className="cf has-value">
               <select value={f.topic} onChange={(e) => set('topic', e.target.value)}>
                 {['Order', 'Product advice', 'Sizing', 'Appointment', 'Returns & warranty', 'Other'].map((t) => <option key={t}>{t}</option>)}

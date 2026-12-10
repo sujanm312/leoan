@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import * as D from './data.js';
 import {
-  slugify, toCard, validateProduct, listProducts, productDetail, menuCategories, priceCart, validateCustomer, variantImage,
+  slugify, toCard, validateProduct, listProducts, productDetail, menuCategories, priceCart, validateAddress, validateCustomer, variantImage,
   publicOrder, publicOrderWithId, ORDER_STATUSES, normPhone, normEmail, validateSignup, publicCustomer, cleanMessage,
 } from './logic.js';
 import { withDefaults, maskedSettings, applyAdminSettings, publicSettings } from './settings.js';
@@ -82,6 +82,11 @@ app.put('/api/admin/account', requireAdmin, async (c) => {
   return c.json({ ok: true, username: u });
 });
 
+const verifyPhoneToken = (env, token, phone) => {
+  const t = verify(env, token);
+  return !!(t && t.role === 'phone_verify' && t.phone === normPhone(phone));
+};
+
 /* ================= customer accounts ================= */
 async function sendOtp(env, phone, cfg) {
   const p = normPhone(phone);
@@ -89,12 +94,16 @@ async function sendOtp(env, phone, cfg) {
   const prev = await D.getOtp(env, p);
   if (prev && Date.now() - prev.sent_at < 30000) throw new Error('Please wait 30 seconds before asking for a new code');
   const code = String(crypto.randomInt(100000, 1000000));
-  if (cfg.provider === 'console') console.log(`[OTP] ${p}: ${code}`);
-  else if (cfg.provider === 'msg91') {
+  let testMode = true;
+  if (cfg.provider === 'msg91' && cfg.apiKey && cfg.templateId) {
     const r = await fetch('https://control.msg91.com/api/v5/otp?' + new URLSearchParams({ template_id: cfg.templateId, mobile: `91${p}`, otp: code }), { method: 'POST', headers: { authkey: cfg.apiKey, 'Content-Type': 'application/json' } });
     if (!r.ok) throw new Error('Could not send the OTP SMS');
-  } else throw new Error('OTP provider is not set up yet');
+    testMode = false;
+  } else {
+    console.log(`[OTP] ${p}: ${code}`);
+  }
   await D.setOtp(env, { phone: p, hash: crypto.createHash('sha256').update(code).digest('hex'), exp: Date.now() + 5 * 60000, tries: 0, sentAt: Date.now() });
+  return { testOtp: testMode ? code : undefined };
 }
 async function checkOtp(env, phone, code) {
   const p = normPhone(phone);
@@ -112,13 +121,15 @@ app.post('/api/account/signup', async (c) => {
   const b = await c.req.json().catch(() => ({}));
   const errors = validateSignup(b);
   if (Object.keys(errors).length) return bad(c, 400, 'Please check your details', { fields: errors });
-  const otp = (await settingsOf(c.env)).accounts.otp;
-  if (otp.enabled) { const e = await checkOtp(c.env, b.phone, b.otp); if (e) return bad(c, 400, e, { fields: { otp: e } }); }
   const p = normPhone(b.phone), e = normEmail(b.email);
+  if (!verifyPhoneToken(c.env, b.phoneToken, p)) {
+    const errOtp = await checkOtp(c.env, p, b.otp);
+    if (errOtp) return bad(c, 400, errOtp, { fields: { otp: errOtp } });
+  }
   if (await D.findCustomerByPhone(c.env, p)) return bad(c, 409, 'An account with this mobile number already exists — please log in.', { fields: { phone: 'An account with this mobile number already exists — please log in.' } });
   if (await D.findCustomerByEmail(c.env, e)) return bad(c, 409, 'An account with this email already exists — please log in.', { fields: { email: 'An account with this email already exists — please log in.' } });
   const t = new Date().toISOString();
-  const cu = { id: crypto.randomUUID(), name: String(b.name).trim().slice(0, 80), email: e, phone: p, phoneVerified: !!otp.enabled, createdAt: t, lastLoginAt: t };
+  const cu = { id: crypto.randomUUID(), name: String(b.name).trim().slice(0, 80), email: e, phone: p, passwordHash: hash(String(b.password)), phoneVerified: true, createdAt: t, lastLoginAt: t };
   try { await D.insertCustomer(c.env, cu); } catch (err) { if (/UNIQUE/i.test(err.message)) return bad(c, 409, 'An account with these details already exists — please log in.', { fields: { phone: 'Already registered' } }); throw err; }
   await D.logActivity(c.env, cu.id, 'signup', { detail: `${cu.name} · ${cu.phone}` });
   const sub = await D.findSubscriber(c.env, e);
@@ -127,22 +138,63 @@ app.post('/api/account/signup', async (c) => {
 });
 app.post('/api/account/otp', async (c) => {
   const cfg = (await settingsOf(c.env)).accounts.otp;
-  if (!cfg.enabled) return bad(c, 400, 'OTP is not switched on');
   const b = await c.req.json().catch(() => ({}));
-  if ((await D.limited(c.env, `otp:${normPhone(b.phone)}`, 5)) || (await D.limited(c.env, `otpip:${ip(c)}`, 15))) return bad(c, 429, 'Too many codes requested — please try later');
-  try { await sendOtp(c.env, b.phone, cfg); return c.json({ ok: true }); } catch (e) { return bad(c, 400, e.message); }
+  const p = normPhone(b.phone);
+  if ((await D.limited(c.env, `otp:${p}`, 8)) || (await D.limited(c.env, `otpip:${ip(c)}`, 25))) return bad(c, 429, 'Too many codes requested — please try later');
+  if (!/^[6-9]\d{9}$/.test(p)) return bad(c, 400, 'Please enter a valid 10-digit mobile number', { fields: { phone: 'Please enter a valid 10-digit mobile number' } });
+  if (b.purpose === 'signup' && (await D.findCustomerByPhone(c.env, p))) return bad(c, 409, 'An account with this mobile number already exists — please log in.', { fields: { phone: 'An account with this mobile number already exists — please log in.' } });
+  if (b.purpose === 'login' && !(await D.findCustomerByPhone(c.env, p))) return bad(c, 404, 'No account with this mobile number — please sign up.', { fields: { phone: 'No account with this mobile number — please sign up.' } });
+  try {
+    const { testOtp } = await sendOtp(c.env, p, cfg);
+    return c.json({ ok: true, ...(testOtp ? { testOtp } : {}) });
+  } catch (e) { return bad(c, 400, e.message); }
 });
-// log in: with OTP on → phone + code; until then → phone + the email used at sign-up
+app.post('/api/account/verify-otp', async (c) => {
+  if (await D.limited(c.env, `votp:${ip(c)}`, 25)) return bad(c, 429, 'Too many attempts — please wait a few minutes');
+  const b = await c.req.json().catch(() => ({}));
+  const p = normPhone(b.phone);
+  if (!/^[6-9]\d{9}$/.test(p)) return bad(c, 400, 'Please enter a valid 10-digit mobile number', { fields: { phone: 'Please enter a valid 10-digit mobile number' } });
+  const errOtp = await checkOtp(c.env, p, b.otp);
+  if (errOtp) return bad(c, 400, errOtp, { fields: { otp: errOtp } });
+  const phoneToken = sign(c.env, { role: 'phone_verify', phone: p, exp: Date.now() + 30 * 60000 });
+  return c.json({ ok: true, phone: p, phoneToken });
+});
+app.post('/api/account/verify-phone', async (c) => {
+  const cu = await customerFrom(c);
+  if (!cu) return bad(c, 401, 'Please log in');
+  const b = await c.req.json().catch(() => ({}));
+  const p = normPhone(b.phone || cu.phone);
+  if (!/^[6-9]\d{9}$/.test(p)) return bad(c, 400, 'Please enter a valid 10-digit mobile number');
+  if (p !== cu.phone && (await D.findCustomerByPhone(c.env, p))) return bad(c, 409, 'This mobile number is already used by another account');
+  if (!verifyPhoneToken(c.env, b.phoneToken, p)) {
+    const errOtp = await checkOtp(c.env, p, b.otp);
+    if (errOtp) return bad(c, 400, errOtp, { fields: { otp: errOtp } });
+  }
+  const updated = await D.updateCustomer(c.env, cu.id, { phone: p, phoneVerified: true });
+  return c.json({ ok: true, customer: publicCustomer(updated) });
+});
+// log in: mobile + OTP OR mobile + password
 app.post('/api/account/login', async (c) => {
   if (await D.limited(c.env, `login:${ip(c)}`, 15)) return bad(c, 429, 'Too many attempts — please wait a few minutes');
   const b = await c.req.json().catch(() => ({}));
-  const cu = await D.findCustomerByPhone(c.env, normPhone(b.phone));
-  const otp = (await settingsOf(c.env)).accounts.otp;
-  if (otp.enabled) {
-    const e = await checkOtp(c.env, b.phone, b.otp);
-    if (e || !cu) return bad(c, 401, e || 'No account with this number — please create one');
-  } else if (!cu || cu.email !== normEmail(b.email)) return bad(c, 401, 'Mobile number and email do not match an account');
-  const next = await D.updateCustomer(c.env, cu.id, { lastLoginAt: new Date().toISOString(), ...(otp.enabled ? { phoneVerified: true } : {}) });
+  const p = normPhone(b.phone);
+  if (!/^[6-9]\d{9}$/.test(p)) return bad(c, 400, 'Please enter a valid 10-digit mobile number', { fields: { phone: 'Please enter a valid 10-digit mobile number' } });
+  const cu = await D.findCustomerByPhone(c.env, p);
+  if (!cu) return bad(c, 401, 'No account with this mobile number — please sign up.', { fields: { phone: 'No account with this mobile number — please sign up.' } });
+  const useOtp = b.mode === 'otp' || (!!b.otp && !b.password) || !!b.phoneToken;
+  let patch = { lastLoginAt: new Date().toISOString() };
+  if (useOtp) {
+    if (!verifyPhoneToken(c.env, b.phoneToken, p)) {
+      const errOtp = await checkOtp(c.env, p, b.otp);
+      if (errOtp) return bad(c, 401, errOtp, { fields: { otp: errOtp } });
+    }
+    patch.phoneVerified = true;
+  } else {
+    const pw = String(b.password || '');
+    if (!cu.passwordHash) return bad(c, 401, 'No password set on this account yet — please log in with OTP.', { fields: { password: 'Log in with OTP to verify and set a password.' } });
+    if (!pw || !check(pw, cu.passwordHash)) return bad(c, 401, 'Incorrect mobile number or password', { fields: { password: 'Incorrect password' } });
+  }
+  const next = await D.updateCustomer(c.env, cu.id, patch);
   await D.logActivity(c.env, cu.id, 'login');
   return c.json({ token: customerToken(c.env, next), customer: publicCustomer(next) });
 });
@@ -154,9 +206,26 @@ app.get('/api/account/me', async (c) => {
 app.put('/api/account/me', async (c) => {
   const cu = await customerFrom(c);
   if (!cu) return bad(c, 401, 'Please log in');
-  const name = String((await c.req.json().catch(() => ({}))).name || '').trim();
-  if (name.length < 2) return bad(c, 400, 'Please enter your full name');
-  return c.json({ customer: publicCustomer(await D.updateCustomer(c.env, cu.id, { name: name.slice(0, 80) })) });
+  const b = await c.req.json().catch(() => ({}));
+  const patch = {};
+  if (b.name !== undefined) {
+    const name = String(b.name || '').trim();
+    if (name.length < 2) return bad(c, 400, 'Please enter your full name');
+    patch.name = name.slice(0, 80);
+  }
+  if (b.password !== undefined && String(b.password) !== '') {
+    const pw = String(b.password);
+    if (pw.length < 6) return bad(c, 400, 'Password must be at least 6 characters');
+    patch.passwordHash = hash(pw);
+  }
+  if (b.phoneToken && b.phone) {
+    const p = normPhone(b.phone);
+    if (!verifyPhoneToken(c.env, b.phoneToken, p)) return bad(c, 400, 'Mobile verification expired — please verify again');
+    if (p !== cu.phone && (await D.findCustomerByPhone(c.env, p))) return bad(c, 409, 'This mobile number is already used by another account');
+    patch.phone = p;
+    patch.phoneVerified = true;
+  }
+  return c.json({ customer: publicCustomer(await D.updateCustomer(c.env, cu.id, patch)) });
 });
 
 /* ---------------- saved bag + wish list ---------------- */
@@ -402,13 +471,26 @@ async function updateOrder(env, id, patch) {
 
 app.post('/api/checkout', async (c) => {
   const b = await c.req.json().catch(() => ({}));
-  const account = await customerFrom(c);
+  let account = await customerFrom(c);
   if (!account) return bad(c, 401, 'Please create an account or log in to place your order', { needAccount: true });
+  if (!account.phoneVerified) {
+    if (verifyPhoneToken(c.env, b.accountPhoneToken, account.phone)) account = await D.updateCustomer(c.env, account.id, { phoneVerified: true });
+    else return bad(c, 400, 'Please verify your mobile number with OTP before placing your order', { fields: { accountPhone: 'Verify your mobile number' } });
+  }
   const settings = await settingsOf(c.env);
   const cart = priceCart(await D.getProducts(c.env), b.items, settings);
   if (!cart.lines.length) return bad(c, 400, 'Your bag is empty');
   if (cart.problems.length) return bad(c, 409, 'Some pieces in your bag changed', { problems: cart.problems, cart });
-  const { customer, address, errors } = validateCustomer({ name: b.customer?.name || account.name, email: account.email, phone: account.phone }, b.address);
+  const { customer, address: billing, errors } = validateCustomer({ name: b.customer?.name || account.name, email: account.email, phone: account.phone }, b.billingAddress || b.address);
+  let shipping = { ...billing, recipientName: customer.name, phone: account.phone, phoneVerified: true };
+  if (b.differentShipping) {
+    const sh = validateAddress(b.shippingAddress || {}, 'ship');
+    Object.assign(errors, sh.errors);
+    if (!sh.errors.shipPhone && !verifyPhoneToken(c.env, b.shippingPhoneToken, sh.address.phone)) {
+      errors.shipPhone = 'Please verify the shipping mobile number with OTP';
+    }
+    shipping = { ...sh.address, phoneVerified: true };
+  }
   if (Object.keys(errors).length) return bad(c, 400, 'Please check your details', { fields: errors });
   const rz = settings.payments.razorpay;
   const method = b.paymentMethod === 'cod' ? 'cod' : 'razorpay';
@@ -420,7 +502,9 @@ app.post('/api/checkout', async (c) => {
     id: crypto.randomUUID(), accessToken: crypto.randomBytes(16).toString('hex'), createdAt: t,
     status: method === 'cod' ? 'confirmed' : 'pending_payment', paymentMethod: method,
     payment: { status: method === 'cod' ? 'due_on_delivery' : 'pending' },
-    customerId: account.id, customer, address, note: String(b.note ?? '').trim().slice(0, 500),
+    customerId: account.id, customer, address: shipping,
+    ...(b.differentShipping ? { differentShipping: true, billingAddress: billing } : { differentShipping: false }),
+    note: String(b.note ?? '').trim().slice(0, 500),
     lines: cart.lines.map(({ stock, ...l }) => l), subtotal: cart.subtotal, shipping: cart.shipping, total: cart.total, currency: 'INR',
     history: [{ at: t, status: method === 'cod' ? 'confirmed' : 'pending_payment' }],
   });

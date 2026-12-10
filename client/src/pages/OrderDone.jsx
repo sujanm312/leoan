@@ -63,7 +63,18 @@ export default function OrderDone() {
               </div>
               <div className="done__box">
                 <h2>Delivering to</h2>
-                <p>{order.customer.name}<br />{order.address.line1}{order.address.line2 && <>, {order.address.line2}</>}<br />{order.address.city}, {order.address.state} {order.address.pincode}<br />India</p>
+                <p>
+                  {order.address.recipientName || order.customer.name}
+                  {order.address.phone && <> · +91 {order.address.phone}{order.address.phoneVerified && ' ✓'}</>}
+                  <br />{order.address.line1}{order.address.line2 && <>, {order.address.line2}</>}
+                  <br />{order.address.city}, {order.address.state} {order.address.pincode}<br />India
+                </p>
+                {order.differentShipping && order.billingAddress && (
+                  <>
+                    <h2>Billing address</h2>
+                    <p>{order.customer.name}<br />{order.billingAddress.line1}{order.billingAddress.line2 && <>, {order.billingAddress.line2}</>}<br />{order.billingAddress.city}, {order.billingAddress.state} {order.billingAddress.pincode}<br />India</p>
+                  </>
+                )}
                 <h2>Confirmation sent to</h2>
                 <p>{order.customer.email}</p>
                 <Link to="/shop" className="btn btn-outline-dark"><span className="btn__label">Continue shopping</span></Link>
