@@ -21,7 +21,7 @@ export const defaultSettings = {
     note: 'Every LEON creation arrives in our signature presentation box.',
   },
   productPage: {
-    perks: ['Complimentary shipping on orders above ₹10,000', '7-day returns · Lifetime warranty', 'Presented in the LEON gift box'],
+    perks: ['Complimentary shipping on orders above ₹10,000', '7-day returns · Lifetime support', 'Presented in the LEON gift box'],
     accordions: [
       { title: 'Delivery & Timelines', text: 'Every LEON creation is crafted to order. Production requires 30 days, followed by an additional 5 days for delivery.\nThank you for choosing LEON.' },
       { title: 'Delivery & Returns', text: 'Each piece is prepared for you within 30 days and delivered across India in about 5 days. Shipping is free on orders above ₹10,000. You may return an unworn piece within 7 days of delivery.' },

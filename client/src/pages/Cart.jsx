@@ -99,7 +99,7 @@ export default function Cart() {
               <Link to="/shop" className="summary__continue">Continue shopping <IconArrow /></Link>
               <ul className="summary__perks">
                 <li>Secure payment — UPI, cards, net banking</li>
-                <li>7-day returns · Lifetime warranty</li>
+                <li>7-day returns · Lifetime support</li>
                 <li>Complimentary gift packaging</li>
               </ul>
             </aside>
