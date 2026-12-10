@@ -55,6 +55,10 @@ async function request(path, { method = 'GET', body, auth = false, raw = false, 
     if (data.fields) err.fields = data.fields;
     throw err;
   }
+  if (method !== 'GET') {
+    memo.clear();
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('leon:catalog-updated'));
+  }
   return data;
 }
 

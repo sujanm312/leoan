@@ -13,12 +13,21 @@ import { useAccount } from '../lib/account.js';
 // categories ticked "show in menu" are added as tabs to menu items that have "add categories automatically" on
 let catCache = null;
 let catPromise = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('leon:catalog-updated', () => { catCache = null; catPromise = null; });
+}
 function useMenu(menu) {
   const [cats, setCats] = useState(catCache);
   useEffect(() => {
-    if (catCache || !menu.some((m) => m.autoCategories)) return;
-    catPromise ||= api.menuCategories().then((c) => (catCache = c));
-    catPromise.then(setCats).catch(() => {});
+    const load = () => {
+      if (!menu.some((m) => m.autoCategories)) return;
+      if (catCache) { setCats(catCache); return; }
+      catPromise ||= api.menuCategories().then((c) => (catCache = c));
+      catPromise.then(setCats).catch(() => { catPromise = null; });
+    };
+    load();
+    window.addEventListener('leon:catalog-updated', load);
+    return () => window.removeEventListener('leon:catalog-updated', load);
   }, [menu]);
   return menu.map((m) => (m.autoCategories && cats ? { ...m, panels: [...(m.panels || []), ...cats.filter((c) => !(m.panels || []).some((p) => p.link === c.link))] } : m));
 }
@@ -57,7 +66,7 @@ function MegaPanel({ item, onClose }) {
         <div className="mega__tabs" role="tablist">
           {item.panels.map((p, i) => (
             p.link ? (
-              <SmartLink key={i} to={p.link} role="tab" aria-selected={i === tab} className={i === tab ? 'on' : ''} onMouseEnter={() => setTab(i)} onFocus={() => setTab(i)} onClick={onClose}>
+              <SmartLink key={i} to={p.link} role="tab" aria-selected={i === tab} className={i === tab ? 'on' : ''} onMouseEnter={() => setTab(i)} onFocus={() => setTab(i)} onClick={() => setTimeout(onClose, 0)}>
                 {p.label}
               </SmartLink>
             ) : (

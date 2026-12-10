@@ -699,8 +699,8 @@ app.put('/api/admin/orders/:id', requireAdmin, async (c) => {
 });
 
 /* ================= catalogue ================= */
-app.get('/api/categories', async (c) => c.json(await D.getCategories(c.env)));
-app.get('/api/menu-categories', async (c) => c.json(menuCategories(await D.getProducts(c.env), await D.getCategories(c.env))));
+app.get('/api/categories', async (c) => c.json(await D.getCategories(c.env), 200, { 'Cache-Control': 'no-store' }));
+app.get('/api/menu-categories', async (c) => c.json(menuCategories(await D.getProducts(c.env), await D.getCategories(c.env)), 200, { 'Cache-Control': 'no-store' }));
 app.put('/api/categories', requireAdmin, async (c) => {
   const list = await c.req.json().catch(() => null);
   if (!Array.isArray(list)) return bad(c, 400, 'Expected a list');

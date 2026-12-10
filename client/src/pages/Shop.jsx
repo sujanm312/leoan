@@ -107,7 +107,12 @@ export default function Shop() {
   const query = { category, sort, q, ...Object.fromEntries(Object.entries(sel).map(([k, v]) => [k, v.join(',')])) };
   const qKey = JSON.stringify(query);
 
-  useEffect(() => { api.categories().then(setCats).catch(() => {}); }, []);
+  useEffect(() => {
+    const loadCats = () => api.categories().then(setCats).catch(() => {});
+    loadCats();
+    window.addEventListener('leon:catalog-updated', loadCats);
+    return () => window.removeEventListener('leon:catalog-updated', loadCats);
+  }, [category]);
   useEffect(() => {
     setData(null); setItems([]);
     api.products({ ...query, limit: PAGE, offset: 0 }).then((d) => { setData(d); setItems(d.products); }).catch((e) => setErr(e.message));
@@ -169,9 +174,6 @@ export default function Shop() {
       )}
 
       <div className="cat-body">
-      <SideFilters data={data} sel={sel} cats={cats} category={category} money={money} active={active.length}
-        onClear={() => applyAll({})}
-        onToggle={(k, v) => applyAll({ ...sel, [k]: sel[k].includes(v) ? sel[k].filter((x) => x !== v) : [...sel[k], v] })} />
       <section className={`cat-grid-wrap cat-grid-wrap--${view}`}>
         {err && <p className="page-msg">{err}</p>}
         {data && !items.length && (
