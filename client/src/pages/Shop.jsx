@@ -153,15 +153,6 @@ export default function Shop() {
         </div>
       </section>
 
-      <nav className="crumbs cat-crumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link><span>/</span><Link to="/shop">Jewellery</Link>{cat && <><span>/</span><span>{cat.name}</span></>}
-      </nav>
-
-      <div className="cat-tabs">
-        <Link to={{ pathname: '/shop', search: '' }} className={!category ? 'on' : ''}>All</Link>
-        {cats.map((c) => <Link key={c.slug} to={`/category/${c.slug}`} className={category === c.slug ? 'on' : ''}>{c.name}</Link>)}
-      </div>
-
       <div className="cat-bar cat-bar--mobile">
         <div className="cat-bar__left">
           <button className="qf__btn qf__btn--all" onClick={() => { setDraft(sel); setDrawer(true); }}>Filter by{active.length > 0 && <em>({active.length})</em>}</button>
