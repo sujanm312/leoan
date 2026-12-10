@@ -174,6 +174,7 @@ export default function Product() {
   };
   const swipe = useSwipe(step);
   const add = (thenCheckout) => {
+    if (missing.length && sizeGuide && missing.every(mustChoose)) { setModal('findsize'); return; }
     if (missing.length) { setWarn(`Please select your ${missing.map((o) => o.name.toLowerCase()).join(' and ')}`); document.querySelector('.pd-opts')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (!variant) { setWarn('This combination is not available'); return; }
     const line = { productId: p.id, slug: p.slug, name: p.name, variantId: variant.id, options: variant.options, price, prices: variant.prices || null, image: images[0]?.url };
@@ -207,11 +208,19 @@ export default function Product() {
         <span>{o.name}</span>
         {mustChoose(o) && <button className="pd-link" onClick={() => setModal(sizeGuide ? 'findsize' : 'size')}>{sizeGuide ? pp.findSize?.linkLabel || 'Find your size' : 'Size Guide'}</button>}
       </div>
-      <div className="pd-chips" role="radiogroup" aria-label={o.name}>
-        {o.values.map((v) => (
-          <button key={v.value} role="radio" aria-checked={sel[o.name] === v.value} className={`pd-chip ${sel[o.name] === v.value ? 'on' : ''}`} onClick={() => choose(o.name, v.value)}>{v.value}</button>
-        ))}
-      </div>
+      {mustChoose(o) && sizeGuide && o.values.length > 8 ? (
+        // many sizes (rings): one "Select size" field that opens the size guide, like Cartier
+        <button className={`pd-sizesel ${sel[o.name] ? 'is-set' : ''}`} onClick={() => setModal('findsize')} aria-haspopup="dialog">
+          <span>{sel[o.name] ? `${o.name} ${sel[o.name]}` : pp.findSize?.chooseLabel || 'Select size'}</span>
+          <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>
+        </button>
+      ) : (
+        <div className="pd-chips" role="radiogroup" aria-label={o.name}>
+          {o.values.map((v) => (
+            <button key={v.value} role="radio" aria-checked={sel[o.name] === v.value} className={`pd-chip ${sel[o.name] === v.value ? 'on' : ''}`} onClick={() => choose(o.name, v.value)}>{v.value}</button>
+          ))}
+        </div>
+      )}
     </div>
   ));
 

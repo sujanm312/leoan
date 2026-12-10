@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { IconClose } from './Icons.jsx';
 
 /*
-  "Find your size" side panel (the Cartier pattern):
-  two tabs — the recommended-size table (rows are clickable and pick that size) and how to measure —
-  a cm/inch switch, a contact-an-advisor link, and the price with Add to bag at the bottom.
-  Every word, row and guide comes from Admin → Product page → Size guides.
+  "Size guide" side panel (the Cartier pattern): slides in from the right with two tabs.
+  1. Recommended size — a table whose rows are clickable and pick that size. Rings also get a third column
+     that switches between size standards (EU / USA / UK / Japan).
+  2. Your size — how to find your size, in short titled sections.
+  The price and Add to bag stay at the bottom. Every word, row and guide comes from Admin → Product page → Size guides.
 */
 const TO_INCH = { cm: 1 / 2.54, mm: 1 / 25.4 };
 const fmt = (n) => String(Math.round(n * 10) / 10);
@@ -15,14 +16,17 @@ export function guideFor(guides, product) {
   return (guides || []).find((g) => String(g.categories || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean).includes(cat)) || null;
 }
 
-const HeadsetIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /><path d="M19 19c0 1.5-2 2.5-5 2.5" /></svg>
-);
+// **bold** inside guide texts
+const rich = (t = '') => String(t).split(/(\*\*[^*]+\*\*)/g).map((s, i) => (s.startsWith('**') ? <b key={i}>{s.slice(2, -2)}</b> : <Fragment key={i}>{s}</Fragment>));
+const paras = (t = '') => String(t).split(/\n\s*\n|\n/).map((x) => x.trim()).filter(Boolean);
 
 export default function SizeGuide({ open, onClose, guide, labels = {}, sizeOption, selected, onPick, price, onAdd }) {
   const [tab, setTab] = useState(0);
   const [inch, setInch] = useState(false);
+  const standards = (guide?.standards || []).filter((s) => s.key);
+  const [std, setStd] = useState('');
   useEffect(() => { if (open) setTab(0); }, [open]);
+  useEffect(() => { if (standards.length && !standards.some((s) => s.key === std)) setStd(standards[0].key); }, [guide]); // eslint-disable-line
   useEffect(() => {
     if (!open) return;
     const k = (e) => { if (e.key === 'Escape') onClose(); };
@@ -48,13 +52,8 @@ export default function SizeGuide({ open, onClose, guide, labels = {}, sizeOptio
     return `${a}${b ? `–${b}` : ''} ${showUnit.toUpperCase()}`;
   };
   const offered = new Set((sizeOption?.values || []).map((v) => v.value));
-  const contact = (e) => {
-    if (labels.contactLink) return;
-    e.preventDefault();
-    onClose();
-    setTimeout(() => window.dispatchEvent(new Event('leon:open-chat')), 300);
-  };
   const hasPrint = guide.printFile && guide.printLabel;
+  const cols = standards.length ? 'sg__tr--3' : '';
 
   return (
     <div className={`sg ${open ? 'is-open' : ''}`} aria-hidden={!open}>
@@ -73,7 +72,7 @@ export default function SizeGuide({ open, onClose, guide, labels = {}, sizeOptio
 
           {tab === 0 ? (
             <div className="sg__pane" key="rec">
-              {guide.recIntro && <p className="sg__intro">{guide.recIntro}</p>}
+              {guide.recIntro && <p className="sg__intro">{rich(guide.recIntro)}</p>}
               <div className="sg__selrow">
                 <h3>{labels.selectLabel || 'Select your size'}</h3>
                 {canToggle && (
@@ -83,24 +82,42 @@ export default function SizeGuide({ open, onClose, guide, labels = {}, sizeOptio
                 )}
               </div>
               <div className="sg__table" role="table">
-                <div className="sg__tr sg__th" role="row"><span role="columnheader">{guide.measureTitle}</span><span role="columnheader">{guide.sizeTitle}</span></div>
+                <div className={`sg__tr sg__th ${cols}`} role="row">
+                  <span role="columnheader">{guide.measureTitle}</span>
+                  <span role="columnheader">{guide.sizeTitle}</span>
+                  {standards.length > 0 && (
+                    <span role="columnheader" className="sg__std">
+                      <select value={std} onChange={(e) => setStd(e.target.value)} aria-label={guide.standardTitle || 'Size standard'}>
+                        {standards.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                      </select>
+                    </span>
+                  )}
+                </div>
                 <div className="sg__rows">
                   {(guide.rows || []).map((r, i) => {
-                    const can = offered.has(r.size);
-                    const on = can && selected === r.size;
+                    const can = offered.has(String(r.size));
+                    const on = can && selected === String(r.size);
                     return (
-                      <button key={i} role="row" className={`sg__tr ${on ? 'on' : ''} ${can ? '' : 'is-na'}`} disabled={!can} onClick={() => onPick(r.size)}>
+                      <button key={i} role="row" className={`sg__tr ${cols} ${on ? 'on' : ''} ${can ? '' : 'is-na'}`} disabled={!can} onClick={() => onPick(String(r.size))}>
                         <span role="cell">{measure(r)}</span><span role="cell">{r.size}</span>
+                        {standards.length > 0 && <span role="cell">{r[std] || '—'}</span>}
                       </button>
                     );
                   })}
                 </div>
               </div>
-              <a className="sg__contact" href={labels.contactLink || '#'} onClick={contact} target={labels.contactLink ? '_blank' : undefined} rel="noreferrer"><HeadsetIcon />{labels.contactLabel || 'Contact an advisor'}</a>
             </div>
           ) : (
-            <div className="sg__pane" key="yours">
-              {guide.yourIntro && <p className="sg__intro">{guide.yourIntro}</p>}
+            <div className="sg__pane sg__pane--yours" key="yours">
+              {guide.yourIntro && <p className="sg__intro">{rich(guide.yourIntro)}</p>}
+              {(guide.sections || []).map((s, i) => (
+                <section key={i} className="sg__sec">
+                  {s.title && <h3>{s.title}</h3>}
+                  {paras(s.text).map((t, k) => <p key={k}>{rich(t)}</p>)}
+                  {s.list?.length > 0 && <ul className="sg__list sg__list--dots">{s.list.map((t, k) => <li key={k}>{rich(t)}</li>)}</ul>}
+                  {paras(s.after).map((t, k) => <p key={`a${k}`}>{rich(t)}</p>)}
+                </section>
+              ))}
               {guide.steps?.length > 0 && (
                 <>
                   <h3>{guide.stepsTitle}</h3>
@@ -117,7 +134,6 @@ export default function SizeGuide({ open, onClose, guide, labels = {}, sizeOptio
                 </>
               )}
               <button className="btn btn-outline-dark sg__back" onClick={() => setTab(0)}><span className="btn__label">{labels.tabRecommended || 'Recommended size'}</span></button>
-              <a className="sg__contact" href={labels.contactLink || '#'} onClick={contact} target={labels.contactLink ? '_blank' : undefined} rel="noreferrer"><HeadsetIcon />{labels.contactLabel || 'Contact an advisor'}</a>
             </div>
           )}
         </div>
