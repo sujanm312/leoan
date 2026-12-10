@@ -10,7 +10,7 @@ import { sized, srcSet } from '../lib/img.js';
 import { useMoney } from '../lib/useMoney.js';
 
 const SORTS = [['recommended', 'Recommended'], ['newest', 'New arrivals'], ['price-asc', 'Price low to high'], ['price-desc', 'Price high to low']];
-const GROUPS = [['badge', 'New & Must have', 'badges'], ['collection', 'Collection', 'collections'], ['colour', 'Finish', 'colours'], ['type', 'Type', 'types']];
+const GROUPS = [['badge', 'New & Must have', 'badges']];
 const PAGE = 12;
 
 const getList = (params, key) => (params.get(key) || '').split(',').filter(Boolean);
@@ -120,8 +120,8 @@ export default function Shop() {
   };
 
   const cat = useMemo(() => cats.find((c) => c.slug === category), [cats, category]);
-  const heroImage = cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp';
-  const title = q ? `Results for “${q}”` : cat?.name || (sel.collection.length === 1 ? `${sel.collection[0]} Collection` : 'All Creations');
+  const heroImage = (category === 'bracelets' ? '/uploads/leon-banner-crafted-to-shine-v3.webp' : cat?.image) || '/uploads/leon-banner-crafted-to-shine-v3.webp';
+  const title = q ? `Results for “${q}”` : cat?.name || 'All Creations';
   const intro = cat?.intro || 'Every LEON creation is guided by timeless design, exceptional craftsmanship and the enduring beauty of simplicity.';
   useEffect(() => { document.title = `${title} — LEON`; }, [title]);
 
@@ -162,25 +162,9 @@ export default function Shop() {
         {cats.map((c) => <Link key={c.slug} to={`/category/${c.slug}`} className={category === c.slug ? 'on' : ''}>{c.name}</Link>)}
       </div>
 
-      <div className="cat-bar">
+      <div className="cat-bar cat-bar--mobile">
         <div className="cat-bar__left">
-          {data && GROUPS.slice(1).map(([k, label, facet]) => (
-            <QuickFilter key={k} label={label} group={k} values={data.facets[facet]} selected={sel[k]} onApply={(v) => applyAll({ ...sel, [k]: v })} />
-          ))}
           <button className="qf__btn qf__btn--all" onClick={() => { setDraft(sel); setDrawer(true); }}>Filter by{active.length > 0 && <em>({active.length})</em>}</button>
-        </div>
-        <div className="cat-bar__right">
-          <span className="cat-count">{data ? `${data.total} ${data.total === 1 ? 'Model' : 'Models'}` : ''}</span>
-          <label className="cat-sort">
-            <span>Sort by</span>
-            <select value={sort} onChange={(e) => setParam('sort', e.target.value === 'recommended' ? '' : e.target.value)}>
-              {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
-          </label>
-          <div className="cat-view" role="group" aria-label="View">
-            <button className={view === 'grid' ? 'on' : ''} onClick={() => setParam('view', '')}>Grid</button>
-            <button className={view === 'feed' ? 'on' : ''} onClick={() => setParam('view', 'feed')}>Feed</button>
-          </div>
         </div>
       </div>
 
