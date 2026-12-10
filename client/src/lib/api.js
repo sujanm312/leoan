@@ -79,7 +79,7 @@ export const api = {
   signup: (b) => request('/api/account/signup', { method: 'POST', body: b }),
   login: (b) => request('/api/account/login', { method: 'POST', body: b }),
   sendOtp: (phone, purpose) => request('/api/account/otp', { method: 'POST', body: { phone, purpose } }),
-  verifyOtp: (phone, otp) => request('/api/account/verify-otp', { method: 'POST', body: { phone, otp } }),
+  verifyOtp: (phone, otpOrToken) => request('/api/account/verify-otp', { method: 'POST', body: typeof otpOrToken === 'object' ? { phone, ...otpOrToken } : { phone, otp: otpOrToken } }),
   verifyAccountPhone: (b) => request('/api/account/verify-phone', { method: 'POST', body: b, customer: true }),
   me: () => request('/api/account/me', { customer: true }),
   updateMe: (b) => request('/api/account/me', { method: 'PUT', body: b, customer: true }),

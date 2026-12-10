@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { signedIn } from '../lib/account.js';
+import { widgetSendOtp, widgetVerifyOtp } from '../lib/msg91Widget.js';
 import PhoneVerify from './PhoneVerify.jsx';
 
 /*
@@ -19,6 +20,7 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
   const [busy, setBusy] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const [widgetState, setWidgetState] = useState(null); // { widgetId, tokenAuth, reqId }
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -34,6 +36,7 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
       setCodeSent(false);
       setTestCode('');
       setPhoneToken('');
+      setWidgetState(null);
     }
   };
 
@@ -44,6 +47,7 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
     setCodeSent(false);
     setTestCode('');
     setPhoneToken('');
+    setWidgetState(null);
   };
 
   const switchLoginBy = (next) => {
@@ -52,6 +56,7 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
     setMsg('');
     setCodeSent(false);
     setTestCode('');
+    setWidgetState(null);
     setF((x) => ({ ...x, otp: '' }));
   };
 
@@ -63,10 +68,17 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
     setBusy(true); setMsg(''); setErrors({});
     try {
       const r = await api.sendOtp(f.phone, 'login');
+      if (r.mode === 'msg91_widget' && r.widgetId && r.tokenAuth) {
+        const w = { widgetId: r.widgetId, tokenAuth: r.tokenAuth };
+        const wr = await widgetSendOtp(f.phone, w);
+        setWidgetState({ ...w, reqId: wr.reqId });
+      } else {
+        setWidgetState(null);
+      }
       setCodeSent(true);
       setCooldown(30);
       setTestCode(r.testOtp || '');
-      setMsg('We have sent a 6-digit OTP to +91 ' + f.phone);
+      setMsg('We have sent an OTP to +91 ' + f.phone);
     } catch (e) {
       setErrors(e.fields || { phone: e.message });
     }
@@ -81,8 +93,8 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
     if (mode === 'login') {
       if (loginBy === 'otp') {
         if (!codeSent) return sendLoginOtp();
-        if (f.otp.length !== 6) {
-          setErrors({ otp: 'Please enter the 6-digit OTP' });
+        if (f.otp.length < 4 || f.otp.length > 8) {
+          setErrors({ otp: 'Please enter the OTP sent to your mobile' });
           return;
         }
       } else {
@@ -97,15 +109,24 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
       }
       setBusy(true);
       try {
-        const body = loginBy === 'otp'
-          ? { phone: f.phone, mode: 'otp', otp: f.otp }
-          : { phone: f.phone, mode: 'password', password: f.password };
+        let body;
+        if (loginBy === 'otp') {
+          if (widgetState) {
+            const { accessToken } = await widgetVerifyOtp(f.otp, widgetState.reqId, widgetState);
+            const v = await api.verifyOtp(f.phone, { accessToken });
+            body = { phone: f.phone, mode: 'otp', phoneToken: v.phoneToken };
+          } else {
+            body = { phone: f.phone, mode: 'otp', otp: f.otp };
+          }
+        } else {
+          body = { phone: f.phone, mode: 'password', password: f.password };
+        }
         const r = await api.login(body);
         await signedIn(r);
         onDone?.(r.customer);
       } catch (e2) {
-        setErrors(e2.fields || {});
-        setMsg(e2.fields ? '' : e2.message);
+        setErrors(e2.fields || { ...(loginBy === 'otp' ? { otp: e2.message } : {}) });
+        if (!e2.fields && loginBy !== 'otp') setMsg(e2.message);
       }
       setBusy(false);
       return;
@@ -181,7 +202,7 @@ export default function AccountForm({ initial = 'signup', onDone, intro }) {
                 </button>
               </div>
               {errors.phone && <span className="cf__err pv__err">{errors.phone}</span>}
-              {codeSent && field('otp', '6-digit OTP', { inputMode: 'numeric', autoComplete: 'one-time-code', digits: 6 })}
+              {codeSent && field('otp', 'OTP code', { inputMode: 'numeric', autoComplete: 'one-time-code', digits: 8 })}
               {testCode && <p className="pv__test">Test mode OTP: <b>{testCode}</b></p>}
             </>
           )}

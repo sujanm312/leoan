@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import { widgetSendOtp, widgetVerifyOtp } from '../lib/msg91Widget.js';
 
 /*
   Reusable mobile number + 6-digit OTP verification field.
@@ -27,6 +28,7 @@ export default function PhoneVerify({
   const [msg, setMsg] = useState('');
   const [localErr, setLocalErr] = useState('');
   const [testCode, setTestCode] = useState('');
+  const [widgetState, setWidgetState] = useState(null); // { widgetId, tokenAuth, reqId }
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -46,6 +48,7 @@ export default function PhoneVerify({
     if (digits !== clean) {
       setSent(false);
       setOtp('');
+      setWidgetState(null);
       onVerified?.('', digits);
     }
     onClearError?.();
@@ -57,10 +60,17 @@ export default function PhoneVerify({
     setBusy(true); setLocalErr(''); setMsg('');
     try {
       const r = await api.sendOtp(clean, purpose);
+      if (r.mode === 'msg91_widget' && r.widgetId && r.tokenAuth) {
+        const w = { widgetId: r.widgetId, tokenAuth: r.tokenAuth };
+        const wr = await widgetSendOtp(clean, w);
+        setWidgetState({ ...w, reqId: wr.reqId });
+      } else {
+        setWidgetState(null);
+      }
       setSent(true);
       setCooldown(30);
       setTestCode(r.testOtp || '');
-      setMsg('6-digit OTP sent to +91 ' + clean);
+      setMsg('OTP sent to +91 ' + clean);
     } catch (e) {
       setLocalErr(e.message);
     }
@@ -68,13 +78,20 @@ export default function PhoneVerify({
   };
 
   const verify = async () => {
-    if (otp.length !== 6) { setLocalErr('Enter the 6-digit OTP'); return; }
+    if (otp.length < 4 || otp.length > 8) { setLocalErr('Enter the OTP sent to your mobile'); return; }
     setBusy(true); setLocalErr('');
     try {
-      const r = await api.verifyOtp(clean, otp);
+      let r;
+      if (widgetState) {
+        const { accessToken } = await widgetVerifyOtp(otp, widgetState.reqId, widgetState);
+        r = await api.verifyOtp(clean, { accessToken });
+      } else {
+        r = await api.verifyOtp(clean, otp);
+      }
       setSent(false);
       setMsg('');
       setTestCode('');
+      setWidgetState(null);
       onVerified?.(r.phoneToken, r.phone);
     } catch (e) {
       setLocalErr(e.message);
@@ -122,12 +139,12 @@ export default function PhoneVerify({
               inputMode="numeric"
               autoComplete="one-time-code"
               value={otp}
-              onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 6)); setLocalErr(''); onClearError?.(); }}
+              onChange={(e) => { setOtp(e.target.value.replace(/\D/g, '').slice(0, 8)); setLocalErr(''); onClearError?.(); }}
               placeholder=" "
             />
-            <span className="cf__label">6-digit OTP</span>
+            <span className="cf__label">OTP code</span>
           </label>
-          <button type="button" className="pv__btn pv__btn--verify" disabled={busy || otp.length !== 6} onClick={verify}>
+          <button type="button" className="pv__btn pv__btn--verify" disabled={busy || otp.length < 4} onClick={verify}>
             {busy ? 'Checking…' : 'Verify'}
           </button>
         </div>

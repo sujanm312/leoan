@@ -120,6 +120,26 @@ export function checkOtp(phone, code) {
   return null;
 }
 
+export async function verifyMsg91WidgetToken(accessToken, expectedPhone, cfg) {
+  if (!cfg.apiKey) return 'MSG91 AuthKey is not configured in Admin → Customer accounts';
+  if (!accessToken || typeof accessToken !== 'string') return 'Missing OTP verification token';
+  const r = await fetch('https://control.msg91.com/api/v5/widget/verifyAccessToken', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ authkey: String(cfg.apiKey).trim(), 'access-token': accessToken.trim() }),
+  });
+  const d = await r.json().catch(() => null);
+  if (!r.ok || d?.type !== 'success') {
+    console.error('[MSG91 verifyAccessToken error]', r.status, d);
+    return d?.message || 'OTP verification failed — please try again';
+  }
+  const returned = normPhone(d?.message || d?.data?.identifier || '');
+  if (returned && expectedPhone && returned !== normPhone(expectedPhone)) {
+    return 'Verified mobile number does not match the number entered';
+  }
+  return null;
+}
+
 /* ---------- newsletter ---------- */
 export async function addSubscriber(email, source = 'home', customerId = null) {
   const e = normEmail(email);

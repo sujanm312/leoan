@@ -121,6 +121,25 @@ async function checkOtp(env, phone, code) {
   await D.dropOtp(env, p);
   return null;
 }
+async function verifyMsg91WidgetToken(accessToken, expectedPhone, cfg) {
+  if (!cfg.apiKey) return 'MSG91 AuthKey is not configured in Admin → Customer accounts';
+  if (!accessToken || typeof accessToken !== 'string') return 'Missing OTP verification token';
+  const r = await fetch('https://control.msg91.com/api/v5/widget/verifyAccessToken', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ authkey: String(cfg.apiKey).trim(), 'access-token': accessToken.trim() }),
+  });
+  const d = await r.json().catch(() => null);
+  if (!r.ok || d?.type !== 'success') {
+    console.error('[MSG91 verifyAccessToken error]', r.status, d);
+    return d?.message || 'OTP verification failed — please try again';
+  }
+  const returned = normPhone(d?.message || d?.data?.identifier || '');
+  if (returned && expectedPhone && returned !== normPhone(expectedPhone)) {
+    return 'Verified mobile number does not match the number entered';
+  }
+  return null;
+}
 
 app.post('/api/account/signup', async (c) => {
   if (await D.limited(c.env, `signup:${ip(c)}`, 20)) return bad(c, 429, 'Too many attempts — please try again later');
@@ -150,6 +169,9 @@ app.post('/api/account/otp', async (c) => {
   if (!/^[6-9]\d{9}$/.test(p)) return bad(c, 400, 'Please enter a valid 10-digit mobile number', { fields: { phone: 'Please enter a valid 10-digit mobile number' } });
   if (b.purpose === 'signup' && (await D.findCustomerByPhone(c.env, p))) return bad(c, 409, 'An account with this mobile number already exists — please log in.', { fields: { phone: 'An account with this mobile number already exists — please log in.' } });
   if (b.purpose === 'login' && !(await D.findCustomerByPhone(c.env, p))) return bad(c, 404, 'No account with this mobile number — please sign up.', { fields: { phone: 'No account with this mobile number — please sign up.' } });
+  if (cfg.provider === 'msg91_widget' && cfg.widgetId && cfg.tokenAuth) {
+    return c.json({ ok: true, mode: 'msg91_widget', widgetId: String(cfg.widgetId).trim(), tokenAuth: String(cfg.tokenAuth).trim() });
+  }
   try {
     const { testOtp } = await sendOtp(c.env, p, cfg);
     return c.json({ ok: true, ...(testOtp ? { testOtp } : {}) });
@@ -157,10 +179,16 @@ app.post('/api/account/otp', async (c) => {
 });
 app.post('/api/account/verify-otp', async (c) => {
   if (await D.limited(c.env, `votp:${ip(c)}`, 25)) return bad(c, 429, 'Too many attempts — please wait a few minutes');
+  const cfg = (await settingsOf(c.env)).accounts.otp;
   const b = await c.req.json().catch(() => ({}));
   const p = normPhone(b.phone);
   if (!/^[6-9]\d{9}$/.test(p)) return bad(c, 400, 'Please enter a valid 10-digit mobile number', { fields: { phone: 'Please enter a valid 10-digit mobile number' } });
-  const errOtp = await checkOtp(c.env, p, b.otp);
+  let errOtp = null;
+  if (b.accessToken && cfg.provider === 'msg91_widget' && cfg.widgetId && cfg.tokenAuth) {
+    errOtp = await verifyMsg91WidgetToken(b.accessToken, p, cfg);
+  } else {
+    errOtp = await checkOtp(c.env, p, b.otp);
+  }
   if (errOtp) return bad(c, 400, errOtp, { fields: { otp: errOtp } });
   const phoneToken = sign(c.env, { role: 'phone_verify', phone: p, exp: Date.now() + 30 * 60000 });
   return c.json({ ok: true, phone: p, phoneToken });

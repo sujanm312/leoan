@@ -152,7 +152,7 @@ export const defaultSettings = {
   ],
   adminLogin: { background: '/uploads/leon-banner-crafted-to-shine-v3.webp', darkness: 0.45 },
   accounts: {
-    otp: { enabled: false, provider: 'console', apiKey: '', templateId: '' },
+    otp: { enabled: false, provider: 'console', widgetId: '366c6a666952343530383531', tokenAuth: '', apiKey: '', templateId: '' },
   },
 };
 
@@ -212,6 +212,12 @@ export function publicSettings(s) {
     preview: s.preview,
     chat: s.chat,
     currencies: s.currencies.filter((c) => c.enabled !== false),
-    accounts: { otp: !!s.accounts.otp.enabled },
+    accounts: {
+      otp: !!s.accounts.otp.enabled,
+      otpProvider: s.accounts.otp.provider || 'console',
+      widget: s.accounts.otp.provider === 'msg91_widget' && s.accounts.otp.widgetId && s.accounts.otp.tokenAuth
+        ? { widgetId: String(s.accounts.otp.widgetId).trim(), tokenAuth: String(s.accounts.otp.tokenAuth).trim() }
+        : null,
+    },
   };
 }

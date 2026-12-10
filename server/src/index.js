@@ -16,7 +16,7 @@ import {
 } from './orders.js';
 import {
   verifyAdmin, changeAdmin, adminUsername, ensureAdmin, getCustomers, validateSignup, createCustomer, findCustomer, findByPhone, updateCustomer,
-  publicCustomer, normPhone, normEmail, sendOtp, checkOtp, hashPassword, checkPassword, addSubscriber, getSubscribers,
+  publicCustomer, normPhone, normEmail, sendOtp, checkOtp, verifyMsg91WidgetToken, hashPassword, checkPassword, addSubscriber, getSubscribers,
 } from './accounts.js';
 import { getPages, savePages, addMessage, getMessages, updateMessage, deleteMessage } from './pages.js';
 import { initDb, getActivity, saveHistory, logActivity } from './db.js';
@@ -164,16 +164,25 @@ app.post('/api/account/otp', async (req, res) => {
   if (!/^[6-9]\d{9}$/.test(p)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number', fields: { phone: 'Please enter a valid 10-digit mobile number' } });
   if (purpose === 'signup' && findByPhone(p)) return res.status(409).json({ error: 'An account with this mobile number already exists — please log in.', fields: { phone: 'An account with this mobile number already exists — please log in.' } });
   if (purpose === 'login' && !findByPhone(p)) return res.status(404).json({ error: 'No account with this mobile number — please sign up.', fields: { phone: 'No account with this mobile number — please sign up.' } });
+  if (cfg.provider === 'msg91_widget' && cfg.widgetId && cfg.tokenAuth) {
+    return res.json({ ok: true, mode: 'msg91_widget', widgetId: String(cfg.widgetId).trim(), tokenAuth: String(cfg.tokenAuth).trim() });
+  }
   try {
     const { testOtp } = await sendOtp(p, cfg);
     res.json({ ok: true, ...(testOtp ? { testOtp } : {}) });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
-app.post('/api/account/verify-otp', (req, res) => {
+app.post('/api/account/verify-otp', async (req, res) => {
   if (limited(`votp:${req.ip}`, 25)) return res.status(429).json({ error: 'Too many attempts — please wait a few minutes' });
+  const cfg = getSettings().accounts.otp;
   const p = normPhone(req.body?.phone);
   if (!/^[6-9]\d{9}$/.test(p)) return res.status(400).json({ error: 'Please enter a valid 10-digit mobile number', fields: { phone: 'Please enter a valid 10-digit mobile number' } });
-  const e = checkOtp(p, req.body?.otp);
+  let e = null;
+  if (req.body?.accessToken && cfg.provider === 'msg91_widget' && cfg.widgetId && cfg.tokenAuth) {
+    e = await verifyMsg91WidgetToken(req.body.accessToken, p, cfg);
+  } else {
+    e = checkOtp(p, req.body?.otp);
+  }
   if (e) return res.status(400).json({ error: e, fields: { otp: e } });
   const phoneToken = sign({ role: 'phone_verify', phone: p, exp: Date.now() + 30 * 60000 });
   res.json({ ok: true, phone: p, phoneToken });

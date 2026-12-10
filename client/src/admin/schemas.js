@@ -361,9 +361,15 @@ export const SETTINGS_PAGES = {
     { key: 'accounts', type: 'group', label: '', fields: [
       { key: 'otp', type: 'group', label: 'Mobile OTP verification', fields: [
         { key: 'enabled', label: 'Ask for an SMS code at sign-up and log-in', type: 'toggle' },
-        { key: 'provider', label: 'SMS provider', type: 'select', options: [['console', 'Test mode — code is printed in the server log'], ['msg91', 'MSG91']] },
-        { key: 'apiKey', label: 'Provider auth key', type: 'secret' },
-        { key: 'templateId', label: 'OTP template ID (MSG91)', type: 'text' },
+        { key: 'provider', label: 'SMS provider', type: 'select', options: [
+          ['console', 'Test mode — code is shown on screen & server log'],
+          ['msg91_widget', 'MSG91 OTP Widget (Client + Server Verification)'],
+          ['msg91', 'MSG91 SendOTP API'],
+        ] },
+        { key: 'widgetId', label: 'MSG91 Widget ID', type: 'text' },
+        { key: 'tokenAuth', label: 'MSG91 Widget Token Auth (from Client Side Integration)', type: 'text' },
+        { key: 'apiKey', label: 'MSG91 AuthKey (from Server Side Integration / SendOTP)', type: 'secret' },
+        { key: 'templateId', label: 'OTP template ID (SendOTP API only)', type: 'text' },
       ] },
     ] },
   ],
