@@ -1,7 +1,7 @@
 /* ---------- Cartier-style category pages ---------- */
 /* every collection banner: same frame on every page, made from 2000×750 photos, no text on it */
-/* phones, portrait tablets: a 4:3 frame; the middle half of the banner, where the model always sits, fills it */
-.cat-hero { position: relative; width: 100%; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: #f4f2ec; }
+/* phones, portrait tablets: a square frame; the middle of the banner, where the model always sits, fills it */
+.cat-hero { position: relative; width: 100%; margin: 0; aspect-ratio: 1 / 1; overflow: hidden; background: #f4f2ec; }
 .cat-hero__media { position: absolute; inset: 0; }
 .cat-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
 /* laptops and desktops: the banner fills the whole screen below the header */
