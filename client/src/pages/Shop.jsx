@@ -152,6 +152,12 @@ export default function Shop() {
   const active = GROUPS.flatMap(([k]) => sel[k].map((v) => [k, v]));
 
   // the banner shows the whole photo: no zoom or shift on scroll, so the subject is never cut
+  // full-screen banner: remember how tall the sticky header is, so the photo fills exactly the rest of the screen
+  useEffect(() => {
+    const set = () => { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hdr-h', `${h.offsetHeight}px`); };
+    set(); window.addEventListener('resize', set);
+    return () => window.removeEventListener('resize', set);
+  }, []);
 
   return (
     <SiteLayout site={site}>
