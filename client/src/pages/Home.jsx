@@ -3,7 +3,6 @@ import { api } from '../lib/api.js';
 import SiteLayout, { useSite } from '../components/SiteLayout.jsx';
 import SectionRenderer from '../components/SectionRenderer.jsx';
 import { useReveal } from '../lib/useReveal.js';
-import HomeStory from '../components/sections/HomeStory.jsx';
 
 export default function Home() {
   // in production the server embeds the content in the HTML, so the page renders without waiting for the API
@@ -34,7 +33,6 @@ export default function Home() {
       {home?.sections.filter((s) => s.visible !== false).map((s, i) => (
         <SectionRenderer key={s.id} section={s} index={i} />
       ))}
-      {home && <HomeStory />}
     </SiteLayout>
   );
 }
