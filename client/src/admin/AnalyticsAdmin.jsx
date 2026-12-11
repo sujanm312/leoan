@@ -138,8 +138,8 @@ export default function AnalyticsAdmin({ onAuthError }) {
     <div className="an">
       <div className="an-top">
         <div className="a-seg">{[7, 30, 90].map((d) => <button key={d} className={days === d ? 'on' : ''} onClick={() => setDays(d)}>{d} days</button>)}</div>
-        <a className="a-btn" href="https://analytics.google.com/" target="_blank" rel="noreferrer">Google Analytics ↗</a>
-        <a className="a-btn" href="https://search.google.com/search-console?resource_id=sc-domain%3Aleonrare.com" target="_blank" rel="noreferrer">Search Console ↗</a>
+        <a className="a-btn" href="https://analytics.google.com/analytics/web/#/a404072915p549191512/realtime/overview" target="_blank" rel="noreferrer">Google Analytics ↗</a>
+        <a className="a-btn" href="https://search.google.com/search-console?resource_id=https%3A%2F%2Fleonrare.com%2F" target="_blank" rel="noreferrer">Search Console ↗</a>
       </div>
 
       <div className="an-tiles">
