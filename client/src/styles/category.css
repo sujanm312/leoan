@@ -1,13 +1,10 @@
 /* ---------- Cartier-style category pages ---------- */
 /* every collection banner: same frame on every page, made from 2000×750 photos, no text on it */
-/* phones, portrait tablets: a square frame; the middle of the banner, where the model always sits, fills it */
-.cat-hero { position: relative; width: 100%; margin: 0; aspect-ratio: 1 / 1; overflow: hidden; background: #f4f2ec; }
+/* every screen, phones included: the banner fills the whole screen below the header.
+   On narrow screens only the middle of the wide photo shows, so each banner can set where its jewellery sits (--focus-x). */
+.cat-hero { position: relative; width: 100%; margin: 0; height: calc(100svh - var(--hdr-h, 64px)); min-height: 420px; overflow: hidden; background: #f4f2ec; }
 .cat-hero__media { position: absolute; inset: 0; }
-.cat-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
-/* laptops and desktops: the banner fills the whole screen below the header */
-@media (min-width: 768px) and (orientation: landscape) {
-  .cat-hero { aspect-ratio: auto; height: calc(100svh - var(--hdr-h, 142px)); min-height: 420px; }
-}
+.cat-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus-x, 50%) 30%; display: block; }
 /* the page title stays for Google and screen readers, but is not drawn on the photo */
 .cat-hero__text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .cat-crumbs { padding: 18px clamp(16px, 4vw, 60px) 0; }

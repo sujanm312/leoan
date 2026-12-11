@@ -163,7 +163,7 @@ export default function Shop() {
     <SiteLayout site={site}>
       <section className="cat-hero">
         <div className="cat-hero__media">
-          <img src={sized(heroImage, 1920)} srcSet={srcSet(heroImage)} sizes="100vw" alt="" fetchpriority="high" />
+          <img src={sized(heroImage, 1920)} srcSet={srcSet(heroImage)} sizes="(max-aspect-ratio: 8/3) 267vh, 100vw" alt="" fetchpriority="high" style={cat?.bannerFocus ? { '--focus-x': cat.bannerFocus } : undefined} />
         </div>
         <div className="cat-hero__text">
           <h1>{title}</h1>
