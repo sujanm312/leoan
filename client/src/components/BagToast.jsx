@@ -23,7 +23,7 @@ export default function BagToast() {
             <button onClick={() => setLine(null)} aria-label="Close"><IconClose width={18} height={18} /></button>
           </div>
           <div className="bagtoast__item">
-            {line.image && <img src={sized(line.image, 480)} alt="" />}
+            {line.image && <img loading="lazy" decoding="async" src={sized(line.image, 480)} alt="" />}
             <div>
               <p className="bagtoast__name">{line.name}</p>
               <p className="bagtoast__opts">{Object.entries(line.options || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>

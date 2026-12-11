@@ -249,7 +249,7 @@ export default function Account() {
                           <div className="dash-order__items">
                             {o.lines.map((l) => (
                               <div className="co__item" key={l.variantId}>
-                                <span className="co__thumb">{l.image && <img src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
+                                <span className="co__thumb">{l.image && <img loading="lazy" decoding="async" src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
                                 <span className="co__iname"><b>{l.name}</b><small>{Object.values(l.options || {}).join(' · ')}</small></span>
                                 <span>{inr(l.total)}</span>
                               </div>
@@ -267,7 +267,7 @@ export default function Account() {
                     <div className="dash-prods">
                       {orderedProducts.map((it) => (
                         <Link key={it.key} to={`/product/${it.slug}`} className="dash-prod">
-                          {it.image && <img src={sized(it.image, 480)} alt={it.name} />}
+                          {it.image && <img loading="lazy" decoding="async" src={sized(it.image, 480)} alt={it.name} />}
                           <div>
                             <b>{it.name}</b>
                             {it.options && <small>{it.options}</small>}
@@ -313,7 +313,7 @@ export default function Account() {
                         <div className="dash-order__items">
                           {o.lines.map((l) => (
                             <div className="co__item" key={l.variantId}>
-                              <span className="co__thumb">{l.image && <img src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
+                              <span className="co__thumb">{l.image && <img loading="lazy" decoding="async" src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
                               <span className="co__iname"><b>{l.name}</b><small>{Object.values(l.options || {}).join(' · ')}</small></span>
                               <span>{inr(l.total)}</span>
                             </div>
@@ -372,7 +372,7 @@ export default function Account() {
                       <div className="dash-order__items">
                         {tracked.lines.map((l) => (
                           <div className="co__item" key={l.variantId}>
-                            <span className="co__thumb">{l.image && <img src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
+                            <span className="co__thumb">{l.image && <img loading="lazy" decoding="async" src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
                             <span className="co__iname"><b>{l.name}</b><small>{Object.values(l.options || {}).join(' · ')}</small></span>
                             <span>{inr(l.total)}</span>
                           </div>

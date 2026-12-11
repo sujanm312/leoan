@@ -56,7 +56,7 @@ export default function Cart() {
                 const err = problem(it.variantId);
                 return (
                   <article className="cline" key={it.key}>
-                    <Link to={`/product/${it.slug}`} className="cline__img">{it.image && <img src={sized(it.image, 480)} alt="" />}</Link>
+                    <Link to={`/product/${it.slug}`} className="cline__img">{it.image && <img loading="lazy" decoding="async" src={sized(it.image, 480)} alt="" />}</Link>
                     <div className="cline__body">
                       <div className="cline__top">
                         <div>

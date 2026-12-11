@@ -204,7 +204,7 @@ function Tracking() {
           {res.tracking && <p>Courier tracking: {/^https?:/.test(res.tracking) ? <a className="u" href={res.tracking} target="_blank" rel="noreferrer">Open tracking</a> : <b>{res.tracking}</b>}</p>}
           {res.lines.map((l, i) => (
             <div className="co__item" key={i}>
-              <span className="co__thumb">{l.image && <img src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
+              <span className="co__thumb">{l.image && <img loading="lazy" decoding="async" src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
               <span className="co__iname"><b>{l.name}</b><small>{Object.values(l.options || {}).join(' · ')}</small></span>
               <span />
             </div>

@@ -69,7 +69,7 @@ function Lightbox({ images, index, onClose, onStep }) {
   const swipe = useSwipe(onStep, { threshold: 0.12 });
   return (
     <div className="lightbox" role="dialog" aria-modal="true" onClick={onClose} {...(images.length > 1 ? swipe.handlers : {})}>
-      <img src={sized(m.url, 2560)} alt={m.alt || ''} draggable={false} onClick={(e) => e.stopPropagation()}
+      <img loading="lazy" decoding="async" src={sized(m.url, 2560)} alt={m.alt || ''} draggable={false} onClick={(e) => e.stopPropagation()}
         style={{ transform: swipe.dx ? `translate3d(${swipe.dx}px,0,0)` : undefined, transition: swipe.dragging ? 'none' : 'transform .3s' }} />
       <button className="lightbox__close" onClick={onClose} aria-label="Close"><IconClose /></button>
       {images.length > 1 && (
@@ -283,7 +283,7 @@ export default function Product() {
                 <div className="pd-thumbs__row" ref={thumbs}>
                   {hasStage && (
                     <button className={`pd-thumb pd-thumb--360 ${active === -1 ? 'on' : ''}`} onClick={() => setActive(-1)} aria-label="360° view">
-                      {images[0] && <img src={sized(images[0].url, 480)} alt="" />}<span><IconCube width={18} height={18} />360°</span>
+                      {images[0] && <img loading="lazy" decoding="async" src={sized(images[0].url, 480)} alt="" />}<span><IconCube width={18} height={18} />360°</span>
                     </button>
                   )}
                   {images.map((m, i) => (
@@ -317,7 +317,7 @@ export default function Product() {
                         return thumb ? (
                           <button key={v.value} type="button" role="radio" aria-checked={on} title={v.value} aria-label={v.value}
                             className={`pd-swatch ${on ? 'on' : ''}`} onClick={() => choose(colourOpt.name, v.value, true)}>
-                            <img src={sized(thumb, 480)} alt={v.value} />
+                            <img loading="lazy" decoding="async" src={sized(thumb, 480)} alt={v.value} />
                           </button>
                         ) : (
                           <button key={v.value} type="button" role="radio" aria-checked={on} title={v.value} aria-label={v.value}

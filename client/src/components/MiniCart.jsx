@@ -46,7 +46,7 @@ export default function MiniCart({ open, onClose, justAdded, freeAbove = 10000 }
             <div className="mcart__lines">
               {items.map((it) => (
                 <div className={`mcart__line ${justAdded?.variantId === it.variantId ? 'is-new' : ''}`} key={it.key}>
-                  <Link to={`/product/${it.slug}`} onClick={onClose} className="mcart__img">{it.image && <img src={sized(it.image, 480)} alt="" />}</Link>
+                  <Link to={`/product/${it.slug}`} onClick={onClose} className="mcart__img">{it.image && <img loading="lazy" decoding="async" src={sized(it.image, 480)} alt="" />}</Link>
                   <div className="mcart__info">
                     <Link to={`/product/${it.slug}`} onClick={onClose} className="mcart__name">{it.name}</Link>
                     <p className="mcart__opts">{Object.values(it.options || {}).join(' · ')}</p>

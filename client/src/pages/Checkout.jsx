@@ -363,7 +363,7 @@ export default function Checkout() {
           <div className={`co__items ${showItems ? 'is-open' : ''}`}>
             {(quote?.lines || []).map((l) => (
               <div className="co__item" key={l.variantId}>
-                <span className="co__thumb">{l.image && <img src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
+                <span className="co__thumb">{l.image && <img loading="lazy" decoding="async" src={sized(l.image, 480)} alt="" />}<i>{l.qty}</i></span>
                 <span className="co__iname"><b>{l.name}</b><small>{Object.values(l.options).join(' · ')}</small></span>
                 <span>{inr(l.total)}</span>
               </div>

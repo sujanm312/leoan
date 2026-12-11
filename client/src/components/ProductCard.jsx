@@ -42,7 +42,7 @@ export default function ProductCard({ p, index = 0, large = false }) {
     <article className="pcard" ref={ref} data-reveal style={{ transitionDelay: `${(index % 4) * 50}ms` }}>
       <Link to={`/product/${p.slug}`} className="pcard__media" aria-label={p.name} onPointerEnter={warm} onTouchStart={warm} onFocus={warm}>
         <img className="pcard__img" src={sized(image, 720)} srcSet={srcSet(image, [480, 720, 1080])}
-          sizes={large ? '(max-width: 767px) 100vw, 50vw' : '(max-width: 767px) 50vw, 25vw'} alt={p.name} loading={index < 4 ? 'eager' : 'lazy'} fetchpriority={index < 4 ? 'high' : undefined} decoding="async" />
+          sizes={large ? '(max-width: 767px) 100vw, 50vw' : '(max-width: 767px) 50vw, 25vw'} alt={p.name} loading="lazy" decoding="async" />
         {p.hoverImage && !hoverColour && (
           <img className="pcard__img pcard__img--hover" src={sized(p.hoverImage, 720)} srcSet={srcSet(p.hoverImage, [480, 720, 1080])}
             sizes="(max-width: 767px) 50vw, 25vw" alt="" loading="lazy" decoding="async" />

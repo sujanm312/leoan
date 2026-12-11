@@ -49,7 +49,7 @@ export default function OfferPopup({ offer }) {
       <div className={`offer__box ${offer.image ? '' : 'offer__box--text'}`} onClick={(e) => e.stopPropagation()}>
         {offer.image && (
           <div className="offer__img">
-            <img src={sized(offer.image, 1080)} srcSet={srcSet(offer.image, [480, 720, 1080])} sizes="(max-width: 767px) 100vw, 420px" alt="" />
+            <img loading="lazy" decoding="async" src={sized(offer.image, 1080)} srcSet={srcSet(offer.image, [480, 720, 1080])} sizes="(max-width: 767px) 100vw, 420px" alt="" />
           </div>
         )}
         <div className="offer__body">
