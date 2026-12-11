@@ -7,6 +7,7 @@ import OrdersAdmin from './OrdersAdmin.jsx';
 import Dashboard from './Dashboard.jsx';
 import CustomersAdmin, { SecurityPage } from './CustomersAdmin.jsx';
 import ShoppersAdmin from './ShoppersAdmin.jsx';
+import AnalyticsAdmin from './AnalyticsAdmin.jsx';
 import PagesAdmin, { MessagesAdmin } from './PagesAdmin.jsx';
 import {
   SECTION_TYPES, HEADER_FIELDS, ANNOUNCEMENT_FIELDS, FOOTER_FIELDS, THEME_FIELDS, SOCIAL_FIELDS, MENU_FIELDS, SETTINGS_PAGES, CATEGORY_FIELDS,
@@ -33,6 +34,7 @@ const I = {
   instagram: 'M7 3.5h10A3.5 3.5 0 0 1 20.5 7v10a3.5 3.5 0 0 1-3.5 3.5H7A3.5 3.5 0 0 1 3.5 17V7A3.5 3.5 0 0 1 7 3.5zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
   store: 'M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6',
   media: 'M4 5h16v14H4zM4 15l5-5 4 4 2-2 5 5M15 9h.01',
+  analytics: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   shoppers: 'M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2M12 17s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z',
   customers: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5',
   offer: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z',
@@ -46,7 +48,7 @@ const I = {
 const Icon = ({ k }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={I[k]} /></svg>;
 
 const NAV = [
-  ['Overview', [['dashboard', 'Dashboard']]],
+  ['Overview', [['dashboard', 'Dashboard'], ['analytics', 'Visitors']]],
   ['Storefront', [['home', 'Home page'], ['menu', 'Mega menu'], ['header', 'Header'], ['footer', 'Footer'], ['social', 'Social media'], ['pages', 'Pages'], ['appearance', 'Colours & effects']]],
   ['Catalogue', [['products', 'Products'], ['categories', 'Categories'], ['productPage', 'Product page']]],
   ['Sales', [['orders', 'Orders'], ['messages', 'Messages'], ['customers', 'Customers'], ['shoppers', 'Bags & wish lists'], ['checkout', 'Bag & checkout'], ['payments', 'Payments'], ['currencies', 'Currencies & location'], ['shipping', 'Delivery']]],
@@ -80,6 +82,7 @@ const DESCR = {
   messages: 'Messages from the Contact page and the chat button — emails and appointment requests.',
   chat: 'The floating “Contact us” button: WhatsApp, an email form and appointment booking.',
   customers: 'Everyone who created an account, and your newsletter sign-ups.',
+  analytics: 'How many people visit LEON — right now and day by day — which pages they open and where they come from.',
   shoppers: 'Who has what in their bag and wish list right now — name, mobile and email — plus the full history of every add, remove and order.',
   offer: 'A popup banner that greets visitors with your current offer.',
   accounts: 'Customers must create an account (name, email, mobile) before ordering. Switch on SMS verification here when your provider is ready.',
@@ -301,6 +304,7 @@ export default function Admin() {
   else if (page === 'messages') body = <MessagesAdmin onAuthError={logout} />;
   else if (page === 'customers') body = <CustomersAdmin onAuthError={logout} />;
   else if (page === 'shoppers') body = <ShoppersAdmin onAuthError={logout} />;
+  else if (page === 'analytics') body = <AnalyticsAdmin onAuthError={logout} />;
   else if (page === 'security') {
     body = (
       <div className="ad-security">

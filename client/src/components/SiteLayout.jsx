@@ -8,6 +8,7 @@ import ChatWidget from './ChatWidget.jsx';
 import LoginPrompt from './LoginPrompt.jsx';
 import CookieBanner from './CookieBanner.jsx';
 import { useConsent } from '../lib/consent.js';
+import { trackVisit, startLivePing } from '../lib/visits.js';
 import Snow, { snowActive } from './Snow.jsx';
 import { useSmoothScroll } from '../lib/useSmoothScroll.js';
 import { initTracking, pageView } from '../lib/pixel.js';
@@ -69,6 +70,9 @@ export default function SiteLayout({ site, overHero = false, children }) {
   }, [homeOnly, openShop, settings]); // eslint-disable-line
 
   // pixel / analytics: start once settings are known, then one PageView per route
+  // LEON's own visitor counter (no cookies, so it runs for everyone)
+  useEffect(() => { trackVisit(pathname); startLivePing(); }, [pathname]);
+
   // only after the visitor allows cookies
   const consent = useConsent();
   useEffect(() => { if (settings && consent === 'all') { initTracking(settings); pageView(pathname); } }, [settings, pathname, consent]);

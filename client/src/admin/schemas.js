@@ -327,6 +327,7 @@ export const SETTINGS_PAGES = {
     { key: 'integrations', type: 'group', label: '', fields: [
       { key: 'metaPixelId', label: 'Meta (Facebook) Pixel ID', type: 'text', help: 'From Meta Events Manager. Tracks PageView, ViewContent, AddToCart, InitiateCheckout and Purchase automatically.' },
       { key: 'googleAnalyticsId', label: 'Google Analytics 4 ID (G-XXXXXXX)', type: 'text' },
+      { key: 'googleSiteVerification', label: 'Google Search Console verification code', type: 'text', help: 'Search Console → Add property → HTML tag: paste the code from content="…" (or the whole <meta> tag).' },
       { key: 'headCode', label: 'Code inside <head> (every page)', type: 'code', placeholder: '<!-- verification tags, scripts, styles -->', wide: true },
       { key: 'bodyStartCode', label: 'Code right after <body> opens', type: 'code', placeholder: '<!-- e.g. Google Tag Manager noscript -->', wide: true },
       { key: 'bodyEndCode', label: 'Code before </body> closes (footer)', type: 'code', placeholder: '<!-- chat widgets, extra scripts -->', wide: true },

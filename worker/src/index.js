@@ -10,6 +10,8 @@ import { withDefaults, maskedSettings, applyAdminSettings, publicSettings } from
 import { defaultHome } from './defaultHome.js';
 import builtinMedia from './builtin-media.json';
 import buildInfo from './build-info.json';
+import { mountAnalytics } from './analytics.js';
+import { seoFor, robotsTxt, sitemapXml } from './seo.js';
 
 /*
   LEON store on Cloudflare: this Worker answers the API, serves photos/videos and the React site.
@@ -57,6 +59,11 @@ const adminOf = async (env) => (await D.getDoc(env, 'admin')) || { username: 'ad
 // the old preview address (and anything not leonrare.com) goes to the real site
 app.use('*', async (c, next) => {
   const host = new URL(c.req.url).hostname;
+  // one address for Google: www.leonrare.com → leonrare.com
+  if (host === 'www.leonrare.com') {
+    const u = new URL(c.req.url);
+    return c.redirect(`https://leonrare.com${u.pathname}${u.search}`, 301);
+  }
   if (host === 'leonnew.sujanmondal.com') {
     const u = new URL(c.req.url);
     return c.redirect(`https://leonrare.com${u.pathname}${u.search}`, 301);
@@ -861,7 +868,16 @@ app.post('/api/admin/badges/seen', requireAdmin, async (c) => {
   return c.json({ ok: true });
 });
 
+mountAnalytics(app, { requireAdmin });
+
 app.all('/api/*', (c) => bad(c, 404, 'Not found'));
+
+/* ================= search engines ================= */
+app.get('/robots.txt', (c) => c.text(robotsTxt(), 200, { 'Cache-Control': 'public, max-age=3600' }));
+app.get('/sitemap.xml', async (c) => {
+  const [products, categories, pages] = await Promise.all([D.getProducts(c.env), D.getCategories(c.env), D.getPages(c.env)]);
+  return c.body(sitemapXml({ products, categories, pages }), 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+});
 
 /* ================= the React site ================= */
 const esc = (v) => String(v).replace(/[&"<>]/g, (ch) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' }[ch]));
@@ -878,8 +894,12 @@ app.get('*', async (c) => {
   const shopPage = /^\/(shop|category|product)(\/|$)/.test(path);
   if (pv.homeOnly && path !== '/' && !/^\/admin(\/|$)/.test(path) && !(pv.openShop && shopPage)) return c.redirect('/', 302);
 
-  const [tplRes, home, products, categories] = await Promise.all([c.env.ASSETS.fetch(new URL('/', url)), homeOf(c.env), D.getProducts(c.env), D.getCategories(c.env)]);
+  const [tplRes, home, products, categories, pages] = await Promise.all([c.env.ASSETS.fetch(new URL('/', url)), homeOf(c.env), D.getProducts(c.env), D.getCategories(c.env), D.getPages(c.env)]);
   let html = await tplRes.text();
+  // SEO: this page's own title, description, canonical, social cards and schema
+  const seo = seoFor({ path, url, settings, home, products, categories, pages });
+  html = html.replace(/<title>[^<]*<\/title>/, '').replace(/<meta name="description"[^>]*>/, '');
+  html = html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />${seo.head}`);
   const ig = settings.integrations;
   html = html.replace('</head>', `<script>window.__SETTINGS__=${safeJson(publicSettings(settings))};window.__CODE_INJECTED__=true</script>${ig.headCode || ''}</head>`);
   html = html.replace(/<body([^>]*)>/, `<body$1>${ig.bodyStartCode || ''}`);
@@ -916,7 +936,7 @@ app.get('*', async (c) => {
     if (poster) head.unshift(`<link rel="preload" as="image" href="${esc(poster)}" fetchpriority="high">`);
   }
   html = html.replace('</head>', `${head.join('')}</head>`);
-  return c.html(html, 200, { 'Cache-Control': 'no-cache' });
+  return c.html(html, seo.status, { 'Cache-Control': 'no-cache' });
 });
 
 export default app;

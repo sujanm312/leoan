@@ -116,7 +116,7 @@ export const defaultSettings = {
     relatedTitle: 'Related Creations',
     relatedText: 'Get inspired by the other unique designs.',
   },
-  integrations: { metaPixelId: '', googleAnalyticsId: '', headCode: '', bodyStartCode: '', bodyEndCode: '' },
+  integrations: { metaPixelId: '', googleAnalyticsId: '', googleSiteVerification: '', headCode: '', bodyStartCode: '', bodyEndCode: '' },
   instagram: { accessToken: '', cacheMinutes: 60 },
   offerPopup: {
     enabled: false, image: '/uploads/leon-banner-crafted-to-shine-mobile.webp', eyebrow: 'Winter Privilege',

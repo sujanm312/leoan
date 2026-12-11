@@ -80,6 +80,8 @@ export const api = {
   saveWishlist: (slugs) => request('/api/account/wishlist', { method: 'PUT', body: { slugs }, customer: true }),
   adminShoppers: () => request('/api/admin/shoppers', { auth: true }),
   adminBadges: () => request('/api/admin/badges', { auth: true }),
+  adminAnalytics: (days) => request(`/api/admin/analytics?days=${days}`, { auth: true }),
+  adminLive: () => request('/api/admin/analytics/live', { auth: true }),
   badgesSeen: (section) => request('/api/admin/badges/seen', { method: 'POST', body: { section }, auth: true }),
   adminActivity: (customer) => request(`/api/admin/activity${customer ? `?customer=${encodeURIComponent(customer)}&limit=1000` : '?limit=500'}`, { auth: true }),
   signup: (b) => request('/api/account/signup', { method: 'POST', body: b }),
