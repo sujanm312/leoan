@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-public.mjs",
+    "build": "node scripts/pull-media.mjs && node scripts/build-public.mjs",
     "dev": "npm run build && wrangler dev --port 8790",
     "deploy": "npm run build && wrangler deploy"
   },

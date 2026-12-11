@@ -3,3 +3,4 @@ public
 .wrangler
 .dev.vars
 src/build-info.json
+.media-cache

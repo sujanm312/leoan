@@ -1,3 +1,4 @@
+import { sized } from '../lib/img.js';
 import { useEffect, useRef, useState } from 'react';
 import { api, getToken, setToken } from '../lib/api.js';
 import Fields from './Fields.jsx';
@@ -110,10 +111,10 @@ function Login({ onDone }) {
       <div className="ad-login__bg" aria-hidden="true">
         {bg && (/\.(mp4|webm)$/i.test(bg)
           ? <video src={bg} autoPlay muted loop playsInline />
-          : <img src={/\.(jpe?g|png|webp)$/i.test(bg) && bg.startsWith('/uploads/') ? `${bg}?w=1920` : bg} alt="" />)}
+          : <img src={sized(bg, 1920)} alt="" />)}
       </div>
       <form onSubmit={submit} className="ad-login__card">
-        <img src={`${look?.logo || '/uploads/leon-logo-main.png'}?w=480`} alt="LEON" className="ad-login__logo" />
+        <img src={sized(look?.logo || '/uploads/leon-logo-main.png', 480)} alt="LEON" className="ad-login__logo" />
         <p className="ad-login__kicker">Maison administration</p>
         <h1>Welcome back</h1>
         <label className="ad-login__field">
@@ -390,7 +391,7 @@ export default function Admin() {
   return (
     <div className={`ad ${navOpen ? 'nav-open' : ''}`}>
       <aside className="ad-side">
-        <div className="ad-side__brand"><img src={home.header.logo ? `${home.header.logo}?w=480` : ''} alt="" /><span>Admin</span></div>
+        <div className="ad-side__brand"><img src={home.header.logo ? sized(home.header.logo, 480) : ''} alt="" /><span>Admin</span></div>
         <nav className="ad-side__nav">
           {NAV.map(([group, items]) => (
             <div key={group} className="ad-side__group">

@@ -9,7 +9,6 @@ import {
 import { withDefaults, maskedSettings, applyAdminSettings, publicSettings } from './settings.js';
 import { defaultHome } from './defaultHome.js';
 import builtinMedia from './builtin-media.json';
-import buildInfo from './build-info.json';
 import { mountAnalytics } from './analytics.js';
 import { seoFor, robotsTxt, sitemapXml, llmsTxt, staticBody } from './seo.js';
 
@@ -20,6 +19,8 @@ import { seoFor, robotsTxt, sitemapXml, llmsTxt, staticBody } from './seo.js';
 
 const app = new Hono();
 const WIDTHS = [480, 720, 1080, 1440, 1920, 2560];
+// same rule as client/src/lib/img.js: /uploads/x.png at 1080px → /uploads/_w/1080/x.png.webp (a static file)
+const sizedUrl = (u, w) => `/uploads/_w/${WIDTHS.find((x) => x >= w) || WIDTHS[WIDTHS.length - 1]}/${u.slice('/uploads/'.length)}.webp`;
 
 const settingsOf = async (env) => withDefaults(await D.getDoc(env, 'settings'));
 const homeOf = async (env) => (await D.getDoc(env, 'home')) || structuredClone(defaultHome);
@@ -773,32 +774,59 @@ app.get('/uploads/*', async (c) => {
   const rel = decodeURIComponent(url.pathname.slice('/uploads/'.length));
   if (!rel || rel.includes('..')) return c.notFound();
   const cache = caches.default;
-  // every deploy gets its own cache key, so a new deploy never serves an old copy
-  const cacheKey = new Request(`${url.origin}${url.pathname}?${url.searchParams.toString()}&__b=${buildInfo.id}`);
+  // photos never change under the same name (uploads get new names), so one cache key per URL is enough
+  const cacheKey = new Request(`${url.origin}${url.pathname}?${url.searchParams.toString()}`);
   const hit = await cache.match(cacheKey);
   if (hit) return hit;
-  const w = Number(url.searchParams.get('w'));
-  const raster = /\.(jpe?g|png|webp|avif)$/i.test(rel);
   let res = null;
-  if (w > 0 && raster) {
-    const width = WIDTHS.find((x) => x >= w) || WIDTHS[WIDTHS.length - 1];
-    const kv = await c.env.MEDIA.get(`sizes/${width}/${rel}`, 'arrayBuffer');
+  // /uploads/_w/<width>/<file>.webp is normally a static file; it only reaches the Worker for photos uploaded after the last deploy
+  const sizedPath = rel.match(/^_w\/(\d+)\/(.+)\.webp$/);
+  if (sizedPath) {
+    const width = Number(sizedPath[1]), orig = sizedPath[2];
+    const st = await c.env.ASSETS.fetch(new URL(url.pathname, url));
+    if (st.ok) {
+      res = new Response(st.body, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*' } });
+      c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
+      return res;
+    }
+    let kv = await c.env.MEDIA.get(`sizes/${width}/${orig}`, 'arrayBuffer');
+    for (const wd of [...WIDTHS].reverse()) { if (kv) break; if (wd < width) kv = await c.env.MEDIA.get(`sizes/${wd}/${orig}`, 'arrayBuffer'); }
     if (kv) res = new Response(kv, { headers: { 'Content-Type': 'image/webp' } });
     else {
-      const a = await c.env.ASSETS.fetch(new URL(`/uploads/_w/${width}/${rel}.webp`, url));
-      if (a.ok) res = new Response(a.body, { headers: { 'Content-Type': 'image/webp' } });
+      const f = await c.env.MEDIA.get(`files/${orig}`, 'arrayBuffer');
+      if (f) res = new Response(f, { headers: { 'Content-Type': typeOf(orig) } });
+      else {
+        const a = await c.env.ASSETS.fetch(new URL(`/uploads/${orig}`, url));
+        if (!a.ok) return c.notFound();
+        res = new Response(a.body, { headers: { 'Content-Type': typeOf(orig) } });
+      }
+    }
+    res.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.headers.set('Access-Control-Allow-Origin', '*');
+    c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
+    return res;
+  }
+  const w = Number(url.searchParams.get('w'));
+  const raster = /\.(jpe?g|png|webp|avif)$/i.test(rel);
+  if (w > 0 && raster) {
+    const width = WIDTHS.find((x) => x >= w) || WIDTHS[WIDTHS.length - 1];
+    const a = await c.env.ASSETS.fetch(new URL(`/uploads/_w/${width}/${rel}.webp`, url));
+    if (a.ok) res = new Response(a.body, { headers: { 'Content-Type': 'image/webp' } });
+    else {
+      const kv = await c.env.MEDIA.get(`sizes/${width}/${rel}`, 'arrayBuffer');
+      if (kv) res = new Response(kv, { headers: { 'Content-Type': 'image/webp' } });
     }
   }
   if (!res) {
-    const kv = await c.env.MEDIA.get(`files/${rel}`, 'arrayBuffer');
-    if (kv) res = new Response(kv, { headers: { 'Content-Type': typeOf(rel) } });
+    const a = await c.env.ASSETS.fetch(new URL(`/uploads/${rel}`, url));
+    if (a.ok) res = new Response(a.body, { headers: { 'Content-Type': typeOf(rel) } });
     else {
-      const a = await c.env.ASSETS.fetch(new URL(`/uploads/${rel}`, url));
-      if (!a.ok) return c.notFound();
-      res = new Response(a.body, { headers: { 'Content-Type': typeOf(rel) } });
+      const kv = await c.env.MEDIA.get(`files/${rel}`, 'arrayBuffer');
+      if (!kv) return c.notFound();
+      res = new Response(kv, { headers: { 'Content-Type': typeOf(rel) } });
     }
   }
-  res.headers.set('Cache-Control', 'public, max-age=2592000');
+  res.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
   res.headers.set('Access-Control-Allow-Origin', '*');
   c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
@@ -938,7 +966,7 @@ app.get('*', async (c) => {
   const links = [];
   const imgPreload = (u, widths, sizes) => {
     if (!u) return;
-    if (/^\/uploads\/.+\.(jpe?g|png|webp|avif)$/i.test(u)) links.push(`<link rel="preload" as="image" imagesrcset="${widths.map((w) => `${esc(u)}?w=${w} ${w}w`).join(', ')}" imagesizes="${sizes}" fetchpriority="high">`);
+    if (/^\/uploads\/.+\.(jpe?g|png|webp|avif)$/i.test(u)) links.push(`<link rel="preload" as="image" imagesrcset="${widths.map((w) => `${esc(sizedUrl(u, w))} ${w}w`).join(', ')}" imagesizes="${sizes}" fetchpriority="high">`);
     else links.push(`<link rel="preload" as="image" href="${esc(u)}" fetchpriority="high">`);
   };
   const pm = path.match(/^\/product\/([^/]+)\/?$/);
@@ -953,7 +981,7 @@ app.get('*', async (c) => {
     const q = { sort: 'recommended', limit: '15', ...(cm[1] ? { category: decodeURIComponent(cm[1]) } : {}) };
     pre[`/api/products?${new URLSearchParams(Object.entries(q).sort(([a], [b]) => a.localeCompare(b)))}`] = listProducts(active, q, settings);
     const cat = cm[1] && categories.find((x) => x.slug === cm[1]);
-    imgPreload(cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp', [720, 1080, 1440, 1920], '100vw');
+    imgPreload(cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp', WIDTHS, '(max-aspect-ratio: 8/3) 267vh, 100vw');
   }
   html = html.replace('</head>', `${links.join('')}<script>window.__PRELOAD__=${safeJson(pre)}</script></head>`);
   const head = [`<script>window.__HOME__=${safeJson(home)}</script>`];
@@ -963,7 +991,7 @@ app.get('*', async (c) => {
     const desk = hero?.poster || hero?.image;
     const phone = hero?.mobileImage || hero?.mobilePoster || desk;
     const pre = (u, widths, media) => (/^\/uploads\/.+\.(jpe?g|png|webp|avif)$/i.test(u || '')
-      ? `<link rel="preload" as="image" imagesrcset="${widths.map((w) => `${esc(u)}?w=${w} ${w}w`).join(', ')}" imagesizes="100vw" media="${media}" fetchpriority="high">`
+      ? `<link rel="preload" as="image" imagesrcset="${widths.map((w) => `${esc(sizedUrl(u, w))} ${w}w`).join(', ')}" imagesizes="100vw" media="${media}" fetchpriority="high">`
       : u ? `<link rel="preload" as="image" href="${esc(u)}" media="${media}" fetchpriority="high">` : '');
     head.unshift(pre(desk, [1080, 1440, 1920, 2560], '(min-width: 768px)'), pre(phone, [480, 720, 1080], '(max-width: 767px)'));
   }

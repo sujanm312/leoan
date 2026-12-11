@@ -15,7 +15,7 @@ routes = [
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = true
+run_worker_first = ["/*", "!/assets/*"]   # built JS/CSS come straight from the edge; photos go through the Worker, which serves the static copy first and KV only for uploads newer than the last deploy
 
 [[d1_databases]]
 binding = "DB"

@@ -17,7 +17,7 @@ const clip = (t, n = 158) => {
 };
 const abs = (u) => (!u ? '' : /^https?:/.test(u) ? u : `${SITE}${u}`);
 // a large, social-friendly version of an uploaded photo
-const ogImage = (u) => (u && /^\/uploads\/.+\.(jpe?g|png|webp)$/i.test(u) ? `${abs(u)}?w=1200` : abs(u));
+const ogImage = (u) => (u && /^\/uploads\/.+\.(jpe?g|png|webp)$/i.test(u) ? abs(`/uploads/_w/1440/${u.slice('/uploads/'.length)}.webp`) : abs(u));
 const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
 // first readable sentence of a content page (for its description)

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..');
@@ -57,7 +58,57 @@ if (fs.existsSync(cache)) {
     if (copy(path.join(cache, f), path.join(OUT, 'uploads', '_w', m[2], `${rel}.webp`))) sizes++;
   }
 }
+// admin uploads (downloaded from KV by pull-media.mjs) ship as static files too, so no photo has to go through the Worker
+const MC = path.join(ROOT, '.media-cache');
+let kvFiles = 0;
+if (fs.existsSync(path.join(MC, 'files'))) {
+  for (const f of fs.readdirSync(path.join(MC, 'files'))) if (copy(path.join(MC, 'files', f), path.join(OUT, 'uploads', f))) kvFiles++;
+}
+if (fs.existsSync(path.join(MC, 'sizes'))) {
+  for (const w of fs.readdirSync(path.join(MC, 'sizes'))) {
+    for (const f of fs.readdirSync(path.join(MC, 'sizes', w))) if (copy(path.join(MC, 'sizes', w, f), path.join(OUT, 'uploads', '_w', w, `${f}.webp`))) sizes++;
+  }
+}
+
+// every photo gets every width the site asks for (/uploads/_w/<width>/<file>.webp), made once and kept in .media-cache/gen
+const sharp = createRequire(path.join(REPO, 'server', 'package.json'))('sharp');
+const WIDTHS = [480, 720, 1080, 1440, 1920, 2560];
+const GEN = path.join(MC, 'gen');
+let made = 0;
+const rasters = [];
+const walkOut = (dir, prefix = '') => {
+  for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (f.isDirectory()) { if (!(prefix === '' && f.name === '_w')) walkOut(path.join(dir, f.name), `${prefix}${f.name}/`); continue; }
+    if (/\.(jpe?g|png|webp|avif)$/i.test(f.name)) rasters.push(prefix + f.name);
+  }
+};
+walkOut(path.join(OUT, 'uploads'));
+for (const rel of rasters) {
+  const src = path.join(OUT, 'uploads', rel);
+  let meta = null;
+  for (const w of WIDTHS) {
+    const to = path.join(OUT, 'uploads', '_w', String(w), `${rel}.webp`);
+    if (fs.existsSync(to)) continue;
+    const g = path.join(GEN, String(w), `${rel}.webp`);
+    if (!fs.existsSync(g)) { // photos never change under the same name, so a size made once is kept
+      try {
+        meta = meta || await sharp(src).metadata();
+        fs.mkdirSync(path.dirname(g), { recursive: true });
+        await sharp(src).resize({ width: Math.min(w, meta.width || w), withoutEnlargement: true }).webp({ quality: 84 }).toFile(g);
+        made++;
+      } catch { continue; }
+    }
+    if (copy(g, to)) sizes++;
+  }
+}
+
+// long browser caching: photos never change under the same name (new uploads get new names), built JS/CSS are hashed
+fs.writeFileSync(path.join(OUT, '_headers'), [
+  '/uploads/*', '  Cache-Control: public, max-age=31536000, immutable', '  Access-Control-Allow-Origin: *',
+  '/assets/*', '  Cache-Control: public, max-age=31536000, immutable', '',
+].join('\n'));
+
 fs.writeFileSync(path.join(ROOT, 'src', 'builtin-media.json'), JSON.stringify(media));
 // a new id on every build: the Worker uses it in its photo cache keys, so each deploy starts with a fresh cache
 fs.writeFileSync(path.join(ROOT, 'src', 'build-info.json'), JSON.stringify({ id: Date.now().toString(36), at: new Date().toISOString() }));
-console.log(`public/ ready: site + ${media.length} media files + ${sizes} ready-made sizes`);
+console.log(`public/ ready: site + ${media.length} built-in files + ${kvFiles} admin uploads + ${sizes} sizes (${made} newly made)`);

@@ -1,3 +1,4 @@
+import { sized } from '../lib/img.js';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api.js';
 import { convertGtsToGlb } from './gtsToGlb.js';
@@ -53,7 +54,7 @@ export default function MediaPicker({ accept = '', onPick, onPickMany, onClose, 
       <div className="mp__grid">
         {shown.map((f) => (
           <div key={f.name} className="mp__item" onClick={() => !manage && onPick?.(f.url)} title={f.name}>
-            {isModel(f.url) ? <span className="mp__model">3D</span> : isVideo(f.url) ? <video src={f.url} muted preload="metadata" /> : <img src={/\.(jpe?g|png|webp|avif)$/i.test(f.url) ? `${f.url}?w=480` : f.url} alt="" loading="lazy" />}
+            {isModel(f.url) ? <span className="mp__model">3D</span> : isVideo(f.url) ? <video src={f.url} muted preload="metadata" /> : <img src={sized(f.url, 480)} alt="" loading="lazy" />}
             <span className="mp__name">{f.name}</span>
             <span className="mp__size">{kb(f.size)}</span>
             {manage && (
