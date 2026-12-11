@@ -86,8 +86,6 @@ export function seoFor({ path, url, settings, home, products, categories, pages 
       ...(sameAs.length ? { sameAs } : {}),
     });
     ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#website`, name: storeName, url: SITE, inLanguage: 'en-IN', publisher: { '@id': `${SITE}/#organization` } });
-    const faq = faqItems(pages, 8);
-    if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   } else if (pm) {
     const slug = decodeURIComponent(pm[1]);
     const p = products.find((x) => x.slug === slug && x.status === 'active');
@@ -253,8 +251,7 @@ export function staticBody({ path, settings, home, products, categories, pages }
   const cm = path.match(/^\/category\/([^/]+)\/?$/);
   if (path === '/') {
     const hero = home?.sections?.find((s) => s.visible !== false);
-    main = `<h1>${e(hero?.title || `${storeName} fine jewellery`)}</h1><p>${e(DEFAULT_DESC)}</p><h2>The LE LIEN collection</h2>${list(active)}`
-      + `<h2>Frequently asked questions</h2>${faqItems(pages, 8).map((f) => `<h3>${e(f.q)}</h3><p>${e(f.a)}</p>`).join('')}`;
+    main = `<h1>${e(hero?.title || `${storeName} fine jewellery`)}</h1><p>${e(DEFAULT_DESC)}</p><h2>The LE LIEN collection</h2>${list(active)}`;
   } else if (pm) {
     const p = active.find((x) => x.slug === decodeURIComponent(pm[1]));
     if (p) main = `<h1>${e(p.name)}</h1>${p.subtitle ? `<p>${e(p.subtitle)}</p>` : ''}<p>${money(priceOf(p))}</p><p>${e(p.description || p.shortDescription || '')}</p>`

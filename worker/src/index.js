@@ -926,8 +926,6 @@ app.get('*', async (c) => {
   };
   const pm = path.match(/^\/product\/([^/]+)\/?$/);
   const cm = path.match(/^\/(?:shop|category\/([^/]+))\/?$/);
-  const faqPage = pages.find((x) => x.slug === 'faqs');
-  if (path === '/' && faqPage) pre['/api/pages/faqs'] = faqPage;
   if (pm) {
     const d = productDetail(active, categories, decodeURIComponent(pm[1]), settings);
     if (d) {

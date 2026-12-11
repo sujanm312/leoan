@@ -1,19 +1,9 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../../lib/api.js';
 import { Eyebrow } from '../StyledText.jsx';
 
-// The maison in a few plain sentences, plus the most asked questions (from the FAQ page).
+// The maison in a few plain sentences.
 // Gives people, Google and AI assistants a clear picture of who LEON is and how buying works.
 export default function HomeStory() {
-  const [faq, setFaq] = useState([]);
-  useEffect(() => {
-    api.page('faqs').then((p) => {
-      const items = (p.blocks || []).filter((b) => b.type === 'faq').flatMap((b) => b.items || []).filter((x) => x.q && x.a);
-      setFaq(items.slice(0, 6));
-    }).catch(() => {});
-  }, []);
-
   return (
     <section className="hstory" aria-labelledby="hstory-title">
       <div className="hstory__intro">
@@ -42,20 +32,6 @@ export default function HomeStory() {
         </p>
       </div>
 
-      {faq.length > 0 && (
-        <div className="hstory__faq">
-          <h2 className="hstory__title hstory__title--sm">Frequently Asked Questions</h2>
-          <div className="hstory__qa">
-            {faq.map((f, i) => (
-              <article key={i}>
-                <h3>{f.q}</h3>
-                <p>{f.a}</p>
-              </article>
-            ))}
-          </div>
-          <Link to="/faqs" className="hstory__more">Read all frequently asked questions</Link>
-        </div>
-      )}
     </section>
   );
 }
