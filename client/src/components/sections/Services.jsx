@@ -13,7 +13,7 @@ function SvcImage({ c }) {
   useScrollFx(box, (p) => { if (!art) img.current.style.transform = `translate3d(0, ${(0.5 - p) * 12}%, 0) scale(1.18)`; });
   return (
     <Link to={c.link || '#'} className={`svc__img ${art ? 'svc__img--art' : ''}`} ref={box}>
-      <img ref={img} src={sized(c.image, 720)} srcSet={srcSet(c.image, [480, 720, 1080])} sizes="(max-width: 767px) 100vw, 33vw" alt={c.title} loading="lazy" decoding="async" />
+      <img ref={img} src={sized(c.image, 720)} srcSet={srcSet(c.image, [480, 720, 1080])} sizes="(max-width: 767px) 100vw, 33vw" width="720" height="720" alt={c.title} loading="lazy" decoding="async" />
     </Link>
   );
 }

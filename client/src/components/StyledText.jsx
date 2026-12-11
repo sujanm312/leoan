@@ -16,7 +16,7 @@ export function StyledTitle({ text = '', accent = '', as: Tag = 'h2', className 
             </span>
           </span>
         );
-      })}
+      }).flatMap((el, i) => (i ? [' ', el] : [el]))}
     </Tag>
   );
 }

@@ -37,7 +37,7 @@ export default function Banner({ s }) {
           ) : (
             <picture>
               {s.mobileImage && <source media="(max-width: 767px)" srcSet={srcSet(s.mobileImage, [480, 720, 1080]) || s.mobileImage} sizes="100vw" />}
-              <img src={sized(s.image, 1920)} srcSet={srcSet(s.image)} sizes="100vw" alt={s.title || ''} loading="lazy" decoding="async" />
+              <img src={sized(s.image, 1920)} srcSet={srcSet(s.image)} sizes="100vw" width="1920" height="1080" alt={s.title || ''} loading="lazy" decoding="async" />
             </picture>
           )}
         </div>

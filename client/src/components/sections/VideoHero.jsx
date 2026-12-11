@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyledTitle, Eyebrow, Cta } from '../StyledText.jsx';
 import { IconPause, IconPlay, IconSound } from '../Icons.jsx';
 import { useScrollFx } from '../../lib/scrollFx.js';
+import { sized, srcSet } from '../../lib/img.js';
 
 const useIsMobile = () => {
   const q = '(max-width: 767px)';
@@ -62,7 +63,7 @@ export default function VideoHero({ s }) {
   return (
     <section className={`hero ${ready ? 'is-ready' : ''}`} ref={sec}>
       <div className="hero__media"><div className="hero__zoom" ref={zoom}>
-        {poster && <img className="hero__poster" src={poster} alt="" fetchpriority="high" decoding="async" />}
+        {poster && <img className="hero__poster" src={sized(poster, isMobile ? 1080 : 1920)} srcSet={srcSet(poster, isMobile ? [480, 720, 1080] : [1080, 1440, 1920, 2560])} sizes="100vw" width="1920" height="1080" alt={`${s.title || 'LEON'} — LEON fine jewellery, LE LIEN collection`} fetchpriority="high" decoding="async" />}
         {src && (
           <video
             ref={ref}

@@ -11,7 +11,7 @@ import { defaultHome } from './defaultHome.js';
 import builtinMedia from './builtin-media.json';
 import buildInfo from './build-info.json';
 import { mountAnalytics } from './analytics.js';
-import { seoFor, robotsTxt, sitemapXml } from './seo.js';
+import { seoFor, robotsTxt, sitemapXml, llmsTxt, staticBody } from './seo.js';
 
 /*
   LEON store on Cloudflare: this Worker answers the API, serves photos/videos and the React site.
@@ -59,6 +59,11 @@ const adminOf = async (env) => (await D.getDoc(env, 'admin')) || { username: 'ad
 // the old preview address (and anything not leonrare.com) goes to the real site
 app.use('*', async (c, next) => {
   const host = new URL(c.req.url).hostname;
+  // always the secure address: http://leonrare.com → https://leonrare.com
+  if (new URL(c.req.url).protocol === 'http:' && host === 'leonrare.com') {
+    const u = new URL(c.req.url);
+    return c.redirect(`https://leonrare.com${u.pathname}${u.search}`, 301);
+  }
   // one address for Google: www.leonrare.com → leonrare.com
   if (host === 'www.leonrare.com') {
     const u = new URL(c.req.url);
@@ -879,6 +884,11 @@ app.get('/sitemap.xml', async (c) => {
   return c.body(sitemapXml({ products, categories, pages }), 200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
 });
 
+app.get('/llms.txt', async (c) => {
+  const [settings, products, categories, pages] = await Promise.all([settingsOf(c.env), D.getProducts(c.env), D.getCategories(c.env), D.getPages(c.env)]);
+  return c.body(llmsTxt({ settings, products, categories, pages }), 200, { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+});
+
 /* ================= the React site ================= */
 const esc = (v) => String(v).replace(/[&"<>]/g, (ch) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' }[ch]));
 const safeJson = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
@@ -916,6 +926,8 @@ app.get('*', async (c) => {
   };
   const pm = path.match(/^\/product\/([^/]+)\/?$/);
   const cm = path.match(/^\/(?:shop|category\/([^/]+))\/?$/);
+  const faqPage = pages.find((x) => x.slug === 'faqs');
+  if (path === '/' && faqPage) pre['/api/pages/faqs'] = faqPage;
   if (pm) {
     const d = productDetail(active, categories, decodeURIComponent(pm[1]), settings);
     if (d) {
@@ -932,10 +944,17 @@ app.get('*', async (c) => {
   const head = [`<script>window.__HOME__=${safeJson(home)}</script>`];
   if (path === '/') {
     const hero = home.sections.find((s) => s.visible !== false);
-    const poster = hero?.poster || hero?.image;
-    if (poster) head.unshift(`<link rel="preload" as="image" href="${esc(poster)}" fetchpriority="high">`);
+    // the hero picture each screen actually shows (phones get their own image), at a sensible size
+    const desk = hero?.poster || hero?.image;
+    const phone = hero?.mobileImage || hero?.mobilePoster || desk;
+    const pre = (u, widths, media) => (/^\/uploads\/.+\.(jpe?g|png|webp|avif)$/i.test(u || '')
+      ? `<link rel="preload" as="image" imagesrcset="${widths.map((w) => `${esc(u)}?w=${w} ${w}w`).join(', ')}" imagesizes="100vw" media="${media}" fetchpriority="high">`
+      : u ? `<link rel="preload" as="image" href="${esc(u)}" media="${media}" fetchpriority="high">` : '');
+    head.unshift(pre(desk, [1080, 1440, 1920, 2560], '(min-width: 768px)'), pre(phone, [480, 720, 1080], '(max-width: 767px)'));
   }
   html = html.replace('</head>', `${head.join('')}</head>`);
+  // readable content for crawlers that don't run JavaScript (React replaces it)
+  if (seo.status === 200 && !/^\/admin(\/|$)/.test(path)) html = html.replace('<div id="root"></div>', `<div id="root">${staticBody({ path, settings, home, products, categories, pages })}</div>`);
   return c.html(html, seo.status, { 'Cache-Control': 'no-cache' });
 });
 

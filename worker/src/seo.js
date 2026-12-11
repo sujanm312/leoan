@@ -6,7 +6,8 @@
 
 export const SITE = 'https://leonrare.com';
 const BRAND = 'LEON';
-const DEFAULT_DESC = 'LEON fine jewellery — the LE LIEN collection of bracelets, rings, earrings and necklaces in 925 sterling silver with yellow, rose and white gold finishes. Complimentary shipping in India.';
+const DEFAULT_DESC = 'LEON fine jewellery: LE LIEN bracelets, rings, earrings and necklaces in 925 sterling silver with yellow, rose and white gold finishes. Free shipping in India.';
+export const HOME_TITLE = 'LEON — Fine Jewellery in India | LE LIEN Collection';
 const PRIVATE = /^\/(admin|account|cart|checkout|order|wishlist|track-order)(\/|$)/;
 
 const esc = (v) => String(v ?? '').replace(/[&"<>]/g, (ch) => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' }[ch]));
@@ -31,6 +32,17 @@ function pageText(p) {
   return out.join(' ');
 }
 
+// the FAQ page's questions and answers
+export function faqItems(pages, n = 99) {
+  const pg = (pages || []).find((x) => x.slug === 'faqs');
+  const out = [];
+  for (const b of pg?.blocks || []) if (b.type === 'faq') for (const it of b.items || []) if (it.q && it.a) out.push({ q: it.q, a: it.a });
+  return out.slice(0, n);
+}
+// social links that point at a real profile (not just facebook.com)
+export const socialProfiles = (home) => (home?.footer?.social || [])
+  .filter((x) => x.enabled !== false && /^https?:\/\/[^/]+\/[^/?#]+/.test(x.url || '')).map((x) => x.url);
+
 export function seoFor({ path, url, settings, home, products, categories, pages }) {
   const storeName = settings?.store?.name || BRAND;
   const canonical = `${SITE}${path === '/' ? '/' : path.replace(/\/+$/, '')}`;
@@ -50,16 +62,32 @@ export function seoFor({ path, url, settings, home, products, categories, pages 
   const pm = path.match(/^\/product\/([^/]+)\/?$/);
   const cm = path.match(/^\/category\/([^/]+)\/?$/);
   if (path === '/') {
-    title = `${storeName} — Fine Jewellery | LE LIEN Collection`;
+    title = storeName === BRAND ? HOME_TITLE : `${storeName} — Fine Jewellery in India | LE LIEN Collection`;
     const hero = home?.sections?.find((s) => s.visible !== false);
     image = ogImage(hero?.poster || hero?.image) || image;
-    ld.push({
-      '@context': 'https://schema.org', '@type': 'Organization', name: storeName, url: SITE,
-      logo: home?.header?.logo ? abs(home.header.logo) : `${SITE}/icon-192.png`,
+    const logo = home?.header?.logo ? abs(home.header.logo) : `${SITE}/icon-192.png`;
+    const sameAs = socialProfiles(home);
+    const contact = {
       ...(settings?.store?.email ? { email: settings.store.email } : {}),
       ...(settings?.store?.phone ? { telephone: settings.store.phone } : {}),
+    };
+    ld.push({
+      '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#organization`, name: storeName, url: SITE, logo, ...contact,
+      description: DEFAULT_DESC,
+      ...(sameAs.length ? { sameAs } : {}),
+      ...(contact.telephone ? { contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: contact.telephone, areaServed: 'IN', availableLanguage: ['English', 'Hindi', 'Bengali'] } } : {}),
     });
-    ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: storeName, url: SITE });
+    ld.push({
+      '@context': 'https://schema.org', '@type': 'JewelryStore', '@id': `${SITE}/#store`, name: storeName, url: SITE, image: image || logo, logo, ...contact,
+      priceRange: '₹₹₹', currenciesAccepted: 'INR', paymentAccepted: 'UPI, Credit Card, Debit Card, Net Banking',
+      areaServed: { '@type': 'Country', name: 'India' },
+      openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '10:00', closes: '19:30' },
+      parentOrganization: { '@id': `${SITE}/#organization` },
+      ...(sameAs.length ? { sameAs } : {}),
+    });
+    ld.push({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#website`, name: storeName, url: SITE, inLanguage: 'en-IN', publisher: { '@id': `${SITE}/#organization` } });
+    const faq = faqItems(pages, 8);
+    if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   } else if (pm) {
     const slug = decodeURIComponent(pm[1]);
     const p = products.find((x) => x.slug === slug && x.status === 'active');
@@ -107,6 +135,10 @@ export function seoFor({ path, url, settings, home, products, categories, pages 
     if (pg) {
       title = `${pg.title} — ${storeName}`;
       desc = clip(pg.metaDescription || pageText(pg) || DEFAULT_DESC);
+      if (slug === 'faqs') {
+        const faq = faqItems(pages);
+        if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+      }
     } else if (slug) { noindex = true; status = 404; title = `Page not found — ${storeName}`; }
   } else {
     title = `${storeName}`;
@@ -117,6 +149,7 @@ export function seoFor({ path, url, settings, home, products, categories, pages 
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(desc)}" />`,
     `<link rel="canonical" href="${esc(canonical)}" />`,
+    ...(noindex ? [] : [`<link rel="alternate" hreflang="en-IN" href="${esc(canonical)}" />`, `<link rel="alternate" hreflang="x-default" href="${esc(canonical)}" />`]),
     `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}" />`,
     `<meta property="og:site_name" content="${esc(storeName)}" />`,
     `<meta property="og:type" content="${type}" />`,
@@ -149,6 +182,7 @@ export function robotsTxt() {
     'Disallow: /*?*preview=',
     '',
     `Sitemap: ${SITE}/sitemap.xml`,
+    '# A short guide to this site for AI assistants: https://leonrare.com/llms.txt',
     '',
   ].join('\n');
 }
@@ -172,4 +206,66 @@ export function sitemapXml({ products, categories, pages }) {
 ${urls.map((u) => `  <url><loc>${x(SITE + u.loc)}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority>${(u.images || []).map((i) => `<image:image><image:loc>${x(i.loc)}</image:loc><image:title>${x(i.title)}</image:title></image:image>`).join('')}</url>`).join('\n')}
 </urlset>
 `;
+}
+
+const money = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+const priceOf = (p) => Math.min(...(p.variants || []).map((v) => Number(v.price ?? p.price)).filter((n) => n > 0), Number(p.price) || Infinity);
+
+// llms.txt: a plain guide to the shop for AI assistants (https://llmstxt.org)
+export function llmsTxt({ settings, products, categories, pages }) {
+  const st = settings?.store || {};
+  const active = products.filter((p) => p.status === 'active');
+  const lines = [
+    `# ${st.name || BRAND}`,
+    '',
+    `> ${st.name || BRAND} is an Indian fine jewellery house. Its LE LIEN collection of bracelets, rings, earrings and necklaces is crafted in 925 sterling silver with yellow gold, rose gold and white gold finishes, and is sold online at ${SITE} with delivery across India.`,
+    '',
+    '- Every piece is crafted to order: about 30 days to make, then about 5 days for delivery.',
+    '- Returns are accepted within 7 days of delivery, subject to the return policy.',
+    '- Payment is online only (UPI, cards, net banking) through Razorpay.',
+    ...(st.phone ? [`- Client care: ${st.phone}${st.whatsapp ? ' (also on WhatsApp)' : ''}, 10 am – 7.30 pm, Monday to Saturday.`] : []),
+    '',
+    '## Collections',
+    ...categories.map((c) => `- [${c.name}](${SITE}/category/${c.slug})${c.intro ? `: ${clip(c.intro, 140)}` : ''}`),
+    '',
+    '## Products',
+    ...active.map((p) => `- [${p.name}](${SITE}/product/${p.slug}): ${money(priceOf(p))}${p.subtitle ? `. ${p.subtitle}` : ''}`),
+    '',
+    '## Client care and policies',
+    ...pages.filter((pg) => pg.slug && !PRIVATE.test(`/${pg.slug}`)).map((pg) => `- [${pg.title}](${SITE}/${pg.slug})`),
+    '',
+  ];
+  const faq = faqItems(pages);
+  if (faq.length) lines.push('## Frequently asked questions', '', ...faq.flatMap((f) => [`### ${f.q}`, f.a, '']));
+  return lines.join('\n');
+}
+
+// Plain HTML of the page's main content, placed inside #root so crawlers and AI tools that don't run
+// JavaScript still read it. React replaces it on the first render; the page loader covers the swap.
+export function staticBody({ path, settings, home, products, categories, pages }) {
+  const e = (v) => esc(v).replace(/\n+/g, ' ');
+  const storeName = settings?.store?.name || BRAND;
+  const active = products.filter((p) => p.status === 'active');
+  const nav = `<nav><a href="/">Home</a> · <a href="/shop">All jewellery</a> · ${categories.map((c) => `<a href="/category/${e(c.slug)}">${e(c.name)}</a>`).join(' · ')} · <a href="/about">About LEON</a> · <a href="/faqs">FAQs</a> · <a href="/contact">Contact us</a></nav>`;
+  const list = (ps) => `<ul>${ps.map((p) => `<li><a href="/product/${e(p.slug)}">${e(p.name)}</a> — ${money(priceOf(p))}</li>`).join('')}</ul>`;
+  let main = '';
+  const pm = path.match(/^\/product\/([^/]+)\/?$/);
+  const cm = path.match(/^\/category\/([^/]+)\/?$/);
+  if (path === '/') {
+    const hero = home?.sections?.find((s) => s.visible !== false);
+    main = `<h1>${e(hero?.title || `${storeName} fine jewellery`)}</h1><p>${e(DEFAULT_DESC)}</p><h2>The LE LIEN collection</h2>${list(active)}`
+      + `<h2>Frequently asked questions</h2>${faqItems(pages, 8).map((f) => `<h3>${e(f.q)}</h3><p>${e(f.a)}</p>`).join('')}`;
+  } else if (pm) {
+    const p = active.find((x) => x.slug === decodeURIComponent(pm[1]));
+    if (p) main = `<h1>${e(p.name)}</h1>${p.subtitle ? `<p>${e(p.subtitle)}</p>` : ''}<p>${money(priceOf(p))}</p><p>${e(p.description || p.shortDescription || '')}</p>`
+      + `${(p.specs || []).length ? `<ul>${p.specs.map((x) => `<li>${e(x.label || x.name || '')}: ${e(x.value || '')}</li>`).join('')}</ul>` : ''}`;
+  } else if (cm || /^\/shop\/?$/.test(path)) {
+    const cat = cm && categories.find((c) => c.slug === decodeURIComponent(cm[1]));
+    main = `<h1>${e(cat?.name || 'All jewellery')}</h1>${cat?.intro ? `<p>${e(cat.intro)}</p>` : ''}${list(cat ? active.filter((p) => p.category === cat.slug) : active)}`;
+  } else {
+    const pg = pages.find((x) => x.slug === path.replace(/^\/|\/$/g, ''));
+    if (pg) main = `<h1>${e(pg.title)}</h1>${pg.intro ? `<p>${e(pg.intro)}</p>` : ''}${pg.slug === 'faqs' ? faqItems(pages).map((f) => `<h2>${e(f.q)}</h2><p>${e(f.a)}</p>`).join('') : `<p>${e(pageText(pg))}</p>`}`;
+  }
+  if (!main) return '';
+  return `<div class="ssr-static">${nav}<main>${main}</main></div>`;
 }

@@ -95,7 +95,7 @@ export default function CubPeek({ logoRef, barRef, anchor = DEFAULT_ANCHOR }) {
 
   return (
     <>
-      <div className="cub" ref={box} aria-hidden="true"><img ref={img} alt="" decoding="async" /></div>
+      <div className="cub" ref={box} aria-hidden="true"><img ref={img} alt="LEON lion cub" width="120" height="120" decoding="async" /></div>
       <canvas className="cub-snow" ref={cv} aria-hidden="true" />
     </>
   );

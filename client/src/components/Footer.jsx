@@ -69,11 +69,11 @@ export default function Footer({ data, settings }) {
         <div className="ftr__cols">
           {columns.map((col, i) => (
             <div className={`ftr__col ${open === i ? 'is-open' : ''}`} key={i}>
-              <h4>
+              <h3>
                 <button type="button" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
                   {col.title}<IconChevron className="ftr__chev" />
                 </button>
-              </h4>
+              </h3>
               <div className="ftr__links">
                 <div>
                   {(col.links || []).map((l, j) => {
@@ -90,7 +90,7 @@ export default function Footer({ data, settings }) {
           ))}
           {social.length > 0 && (
             <div className="ftr__col ftr__col--social">
-              <h4><span>Follow Us</span></h4>
+              <h3><span>Follow Us</span></h3>
               <div className="ftr__social">
                 {social.map((s, i) => (
                   <L key={i} to={s.url} aria-label={s.label || s.platform} title={s.label || s.platform} className="ftr__soc">
@@ -103,6 +103,11 @@ export default function Footer({ data, settings }) {
         </div>
         <div className="ftr__bottom">
           <p>{data.copyright}</p>
+          {settings?.store?.phone && (
+            <p className="ftr__contact">
+              Client care: <a href={`tel:${settings.store.phone.replace(/\s+/g, '')}`}>{settings.store.phone}</a> · 10 am – 7.30 pm, Monday to Saturday · Shipping across India
+            </p>
+          )}
           {data.legal && <p className="ftr__legal">{data.legal}</p>}
         </div>
       </footer>

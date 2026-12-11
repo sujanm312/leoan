@@ -11,8 +11,8 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>LEON</title>
-    <meta name="description" content="LEON — fine jewellery crafted for generations." />
+    <title>LEON — Fine Jewellery in India | LE LIEN Collection</title>
+    <meta name="description" content="LEON fine jewellery: LE LIEN bracelets, rings, earrings and necklaces in 925 sterling silver with yellow, rose and white gold finishes. Free shipping in India." />
     <meta name="theme-color" content="#143F1B" />
     <link rel="preload" as="image" href="/uploads/effects/leon-cub-sitting.webp" fetchpriority="high" />
     <style>
@@ -27,17 +27,20 @@
       @keyframes llBreathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.025); } }
       @keyframes llShadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.85); opacity: .7; } }
       @keyframes llBar { to { left: 100%; } }
+      .ssr-static { max-width: 860px; margin: 0 auto; padding: 120px 24px 60px; font-family: system-ui, sans-serif; color: #143f1b; line-height: 1.6; }
       @media (prefers-reduced-motion: reduce) { #leon-loader *, #leon-loader *::before, #leon-loader *::after { animation: none !important; } }
     </style>
     <link rel="preload" href="/fonts/BrilliantCut.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/FancyCut.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Lato:wght@300;400;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet" /></noscript>
   </head>
   <body>
     <div id="leon-loader" role="status" aria-label="Loading LEON">
-      <div class="ll-cub"><img src="/uploads/effects/leon-cub-sitting.webp" alt="" width="132" height="132" /></div>
+      <div class="ll-cub"><img src="/uploads/effects/leon-cub-sitting.webp" alt="LEON lion cub" width="132" height="132" /></div>
       <div class="ll-bar"></div>
     </div>
     <script>

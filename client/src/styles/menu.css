@@ -44,7 +44,7 @@
 .mnav { position: fixed; inset: 0; z-index: 90; background: #fff; color: var(--ink); display: flex; flex-direction: column; transform: translateX(-100%); transition: transform .55s cubic-bezier(.2,.7,.1,1); visibility: hidden; }
 .mnav.is-open { transform: none; visibility: visible; }
 .mnav__top { display: flex; align-items: center; justify-content: space-between; height: var(--hdr-h); padding: 0 18px; flex: none; }
-.mnav__logo { height: 30px; }
+.mnav__logo { height: 30px; width: auto; }
 .mnav__viewport { flex: 1; min-height: 0; overflow: hidden; }
 .mnav__track { display: flex; height: 100%; transition: transform .5s cubic-bezier(.2,.7,.1,1); }
 .mnav__level { flex: 0 0 100%; height: 100%; overflow-y: auto; display: flex; flex-direction: column; overscroll-behavior: contain; }
@@ -98,7 +98,7 @@
 .hdr__util a, .hdr__util span { font: 500 11px/1 var(--f-brand); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); opacity: .85; transition: opacity .2s; }
 .hdr__util a:hover { opacity: 1; }
 .hdr__logo { position: relative; display: block; }
-.hdr__logo img { height: 42px; }
+.hdr__logo img { height: 42px; width: auto; }
 .hdr__right { gap: 20px; }
 .hdr__icon.on { color: var(--primary); }
 .hdr__nav { position: relative; z-index: 2; height: var(--hdr-nav); display: flex; justify-content: center; align-items: stretch; gap: 34px; max-width: 1920px; margin: 0 auto; }

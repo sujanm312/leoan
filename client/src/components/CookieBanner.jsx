@@ -20,7 +20,7 @@ export default function CookieBanner() {
 
   return (
     <div className={`ckb ${leaving ? 'is-leaving' : ''}`} role="dialog" aria-live="polite" aria-label="Cookies">
-      <img className="ckb__cub" src="/uploads/effects/leon-cub-sitting.webp" alt="" width="44" height="44" />
+      <img className="ckb__cub" src="/uploads/effects/leon-cub-sitting.webp" alt="LEON lion cub" width="44" height="44" />
       <div className="ckb__body">
         <p className="ckb__title">Cookies at LEON</p>
         <p className="ckb__text">We use cookies to remember your preferences and make LEON open faster for you.</p>

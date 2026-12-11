@@ -111,7 +111,7 @@ function MobileMenu({ data, open, onClose, place, onPickLocation }) {
     <div className={`mnav ${open ? 'is-open' : ''}`} aria-hidden={!open}>
       <div className="mnav__top">
         <button onClick={onClose} aria-label="Close menu"><IconClose /></button>
-        {data.logo && <img src={sized(data.logo, 480)} alt={data.logoAlt || ''} className="mnav__logo" />}
+        {data.logo && <img src={sized(data.logo, 480)} alt={data.logoAlt || 'LEON'} width="1479" height="469" className="mnav__logo" />}
         <span style={{ width: 24 }} />
       </div>
       <div className="mnav__viewport">
@@ -266,7 +266,7 @@ export default function Header({ data: raw, overHero, freeAbove }) {
           </div>
 
           <Link to="/" className="hdr__logo" aria-label={data.logoAlt || 'Home'}>
-            {data.logo ? <img ref={logoRef} src={sized(data.logo, 480)} alt={data.logoAlt || 'Logo'} height="40" fetchpriority="high" /> : <span>{data.logoAlt}</span>}
+            {data.logo ? <img ref={logoRef} src={sized(data.logo, 480)} alt={data.logoAlt || 'LEON'} width="1479" height="469" fetchpriority="high" /> : <span>{data.logoAlt}</span>}
           </Link>
 
           <div className="hdr__right">

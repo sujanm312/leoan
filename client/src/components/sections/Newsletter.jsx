@@ -34,7 +34,7 @@ export default function Newsletter({ s }) {
     return (
       <section className={`news news--slim ${s.accentImage ? 'news--accent' : ''} ${s.accentSide === 'right' ? 'news--accent-right' : ''}`} data-reveal>
         <div className="news__inner">
-          {s.accentImage && <img className="news__accent" src={s.accentImage} alt="" width="300" height="300" loading="lazy" decoding="async" />}
+          {s.accentImage && <img className="news__accent" src={s.accentImage} alt="LEON lion cub" width="300" height="300" loading="lazy" decoding="async" />}
           <div className="news__body">
             {s.eyebrow && <p className="news__eyebrow">{s.eyebrow}</p>}
             <h2 className="news__title">{s.title}</h2>
