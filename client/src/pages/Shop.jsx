@@ -8,6 +8,9 @@ import { useReveal } from '../lib/useReveal.js';
 import { sized, srcSet } from '../lib/img.js';
 import { useMoney } from '../lib/useMoney.js';
 
+const COLLECTION_BANNER = '/uploads/collection-banner-le-lien.webp';
+const COLLECTION_FOCUS = '55%';
+
 const SORTS = [['recommended', 'Recommended'], ['newest', 'New arrivals'], ['price-asc', 'Price low to high'], ['price-desc', 'Price high to low']];
 const GROUPS = [['badge', 'New & Must have', 'badges']];
 const PAGE = 15;
@@ -138,7 +141,9 @@ export default function Shop() {
     const col = urlFilters.collection.toLowerCase();
     return col ? cat.subcategories.find((s) => String(s.collection || s.name || '').toLowerCase() === col) || null : null;
   }, [cat, urlFilters.collection]);
-  const heroImage = activeSub?.bannerImage || cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp';
+  // pages without a category (Jewellery, the whole LE LIEN collection) use the collection banner
+  const heroImage = activeSub?.bannerImage || cat?.image || COLLECTION_BANNER;
+  const heroFocus = cat ? cat.bannerFocus : COLLECTION_FOCUS;
   const title = q ? `Results for “${q}”` : activeSub?.name || urlFilters.collection || cat?.name || 'All Creations';
   const intro = activeSub?.intro || cat?.intro || 'Every LEON creation is guided by timeless design, exceptional craftsmanship and the enduring beauty of simplicity.';
   useEffect(() => { document.title = `${title} — LEON`; }, [title]);
@@ -163,7 +168,7 @@ export default function Shop() {
     <SiteLayout site={site}>
       <section className="cat-hero">
         <div className="cat-hero__media">
-          <img src={sized(heroImage, 1920)} srcSet={srcSet(heroImage)} sizes="(max-aspect-ratio: 8/3) 267vh, 100vw" alt="" fetchpriority="high" style={cat?.bannerFocus ? { '--focus-x': cat.bannerFocus } : undefined} />
+          <img src={sized(heroImage, 1920)} srcSet={srcSet(heroImage)} sizes="(max-aspect-ratio: 8/3) 267vh, 100vw" alt="" fetchpriority="high" style={heroFocus ? { '--focus-x': heroFocus } : undefined} />
         </div>
         <div className="cat-hero__text">
           <h1>{title}</h1>

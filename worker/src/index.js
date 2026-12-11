@@ -981,7 +981,7 @@ app.get('*', async (c) => {
     const q = { sort: 'recommended', limit: '15', ...(cm[1] ? { category: decodeURIComponent(cm[1]) } : {}) };
     pre[`/api/products?${new URLSearchParams(Object.entries(q).sort(([a], [b]) => a.localeCompare(b)))}`] = listProducts(active, q, settings);
     const cat = cm[1] && categories.find((x) => x.slug === cm[1]);
-    imgPreload(cat?.image || '/uploads/leon-banner-crafted-to-shine-v3.webp', WIDTHS, '(max-aspect-ratio: 8/3) 267vh, 100vw');
+    imgPreload(cat?.image || '/uploads/collection-banner-le-lien.webp', WIDTHS, '(max-aspect-ratio: 8/3) 267vh, 100vw');
   }
   html = html.replace('</head>', `${links.join('')}<script>window.__PRELOAD__=${safeJson(pre)}</script></head>`);
   const head = [`<script>window.__HOME__=${safeJson(home)}</script>`];
