@@ -167,7 +167,10 @@ export default function Product() {
   const finishText = (t) => {
     if (!t || !chosenColour || !colourNames.length) return t;
     const names = colourNames.map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-    return t.replace(new RegExp(`(${names})(\\s+finish)`, 'gi'), (_m, _c, rest) => `${chosenColour}${rest}`);
+    const hyph = colourNames.map((c) => c.toLowerCase().replace(/\s+/g, '-').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    return t
+      .replace(new RegExp(`(${names})(\\s+finish)`, 'gi'), (_m, _c, rest) => `${chosenColour}${rest}`)
+      .replace(new RegExp(`\\b(${hyph})(\\s+tone)`, 'g'), (_m, _c, rest) => `${chosenColour.toLowerCase().replace(/\s+/g, '-')}${rest}`);
   };
 
   const choose = (name, value, showPhoto = false) => {
@@ -327,7 +330,7 @@ export default function Product() {
                 <div className="pd-details__body"><div>
                   {colourOpt && <p className="pd-details__finish">Finish: <b>{sel[colourOpt.name]}</b></p>}
                   {p.description && <p>{finishText(p.description)}</p>}
-                  {p.specs?.length > 0 && <dl className="specs">{p.specs.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{chosenColour && /finish/i.test(s.label) ? `${chosenColour} Finish` : s.value}</dd></div>)}</dl>}
+                  {p.specs?.length > 0 && <dl className="specs">{p.specs.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{chosenColour && /finish/i.test(s.label) ? `${chosenColour} Finish` : chosenColour && /^colou?r$/i.test(s.label) ? chosenColour : s.value}</dd></div>)}</dl>}
                   {otherAccs.map((a, i) => (
                     <div key={i} className={`acc ${openAcc === i ? 'is-open' : ''}`}>
                       <button className="acc__head" onClick={() => setOpenAcc(openAcc === i ? -1 : i)}><span>{a.title}</span><span className="acc__icon" /></button>
