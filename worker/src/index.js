@@ -875,6 +875,22 @@ app.post('/api/admin/badges/seen', requireAdmin, async (c) => {
 
 mountAnalytics(app, { requireAdmin });
 
+/* ================= cookie card: remember "Allow cookies" per IP address ================= */
+const ipHash = (c) => crypto.createHash('sha256').update(`consent|${c.req.header('cf-connecting-ip') || ''}|${c.env.TOKEN_SECRET}`).digest('hex').slice(0, 32);
+const ipAllowed = async (c) => {
+  if (!c.req.header('cf-connecting-ip')) return false;
+  try {
+    const r = await c.env.DB.prepare("SELECT 1 FROM consent_ips WHERE iph = ? AND at > datetime('now', '-180 days')").bind(ipHash(c)).first();
+    return !!r;
+  } catch { return false; }
+};
+app.post('/api/consent', async (c) => {
+  const b = await c.req.json().catch(() => ({}));
+  if (b.choice !== 'all' || !c.req.header('cf-connecting-ip')) return c.json({ ok: true });
+  await c.env.DB.prepare("INSERT INTO consent_ips (iph, at) VALUES (?, datetime('now')) ON CONFLICT(iph) DO UPDATE SET at = excluded.at").bind(ipHash(c)).run();
+  return c.json({ ok: true });
+});
+
 app.all('/api/*', (c) => bad(c, 404, 'Not found'));
 
 /* ================= search engines ================= */
@@ -911,7 +927,8 @@ app.get('*', async (c) => {
   html = html.replace(/<title>[^<]*<\/title>/, '').replace(/<meta name="description"[^>]*>/, '');
   html = html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />${seo.head}`);
   const ig = settings.integrations;
-  html = html.replace('</head>', `<script>window.__SETTINGS__=${safeJson(publicSettings(settings))};window.__CODE_INJECTED__=true</script>${ig.headCode || ''}</head>`);
+  const allowedIp = await ipAllowed(c);
+  html = html.replace('</head>', `<script>window.__SETTINGS__=${safeJson(publicSettings(settings))};window.__CODE_INJECTED__=true${allowedIp ? ';window.__CONSENT_IP__=true' : ''}</script>${ig.headCode || ''}</head>`);
   html = html.replace(/<body([^>]*)>/, `<body$1>${ig.bodyStartCode || ''}`);
   html = html.replace('</body>', `${ig.bodyEndCode || ''}</body>`);
 
