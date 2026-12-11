@@ -5,7 +5,6 @@ import SiteLayout, { useSite } from '../components/SiteLayout.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { IconClose, IconChevron } from '../components/Icons.jsx';
 import { useReveal } from '../lib/useReveal.js';
-import { useScrollFx } from '../lib/scrollFx.js';
 import { sized, srcSet } from '../lib/img.js';
 import { useMoney } from '../lib/useMoney.js';
 
@@ -152,19 +151,13 @@ export default function Shop() {
   };
   const active = GROUPS.flatMap(([k]) => sel[k].map((v) => [k, v]));
 
-  // header photo eases in as you scroll, like Cartier's category banners
-  const heroRef = useRef(null);
-  const heroImg = useRef(null);
-  useScrollFx(heroRef, (_p, r) => {
-    const t = Math.min(1, Math.max(0, -r.top / r.height));
-    if (heroImg.current) heroImg.current.style.transform = `scale(${1 + t * 0.04}) translate3d(0, ${t * 4}%, 0)`;
-  }, [heroImage]);
+  // the banner shows the whole photo: no zoom or shift on scroll, so the subject is never cut
 
   return (
     <SiteLayout site={site}>
-      <section className="cat-hero" ref={heroRef}>
+      <section className="cat-hero">
         <div className="cat-hero__media">
-          <img ref={heroImg} src={sized(heroImage, 1920)} srcSet={srcSet(heroImage)} sizes="100vw" alt="" fetchpriority="high" />
+          <img src={sized(heroImage, 1920)} srcSet={srcSet(heroImage)} sizes="100vw" alt="" fetchpriority="high" />
         </div>
         <div className="cat-hero__text">
           <h1>{title}</h1>

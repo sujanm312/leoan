@@ -1,8 +1,8 @@
 /* ---------- Cartier-style category pages ---------- */
-.cat-hero { position: relative; width: 100%; margin: 0; height: clamp(320px, 46svh, 480px); min-height: 300px; overflow: hidden; color: #fff; background: #0a1521; }
+.cat-hero { position: relative; width: 100%; margin: 0; aspect-ratio: 8 / 3; max-height: 82svh; min-height: 360px; overflow: hidden; color: #fff; background: #f4f2ec; }
 .cat-hero__media { position: absolute; inset: 0; }
-.cat-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; will-change: transform; }
-.cat-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.58), rgba(0,0,0,.08) 60%); }
+.cat-hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.cat-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0) 42%); }
 .cat-hero__text { position: absolute; z-index: 2; left: 50%; bottom: clamp(24px, 4.5vh, 48px); transform: translateX(-50%); width: min(760px, calc(100% - 32px)); text-align: center; }
 .cat-hero__text h1 { margin: 0; font: 600 clamp(22px, 2.2vw, 30px)/1.2 var(--f-brand); letter-spacing: .1em; text-transform: uppercase; }
 .cat-hero__text p { margin: 10px auto 0; max-width: 600px; font: 400 clamp(14px, 1.2vw, 17px)/1.55 var(--f-serif); opacity: .94; }
@@ -72,7 +72,12 @@
 
 @media (max-width: 1024px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 767px) {
-  .cat-hero { width: 100%; height: clamp(230px, 34svh, 300px); min-height: 230px; }
+  /* phones: the whole photo on top, the title on cream underneath, so nothing covers the subject */
+  .cat-hero { aspect-ratio: auto; max-height: none; min-height: 0; color: var(--ink, #1a1a1a); background: #f4f2ec; }
+  .cat-hero::after { display: none; }
+  .cat-hero__media { position: relative; inset: auto; aspect-ratio: 8 / 3; }
+  .cat-hero__text { position: static; transform: none; width: auto; padding: 18px 20px 20px; }
+  .cat-hero__text p { opacity: .8; }
   .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 28px 10px; }
   .cat-grid--feed { grid-template-columns: 1fr; }
   .cat-bar { gap: 10px; padding: 10px 16px; }
