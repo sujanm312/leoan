@@ -103,11 +103,6 @@ export default function Footer({ data, settings }) {
         </div>
         <div className="ftr__bottom">
           <p>{data.copyright}</p>
-          {settings?.store?.phone && (
-            <p className="ftr__contact">
-              Client care: <a href={`tel:${settings.store.phone.replace(/\s+/g, '')}`}>{settings.store.phone}</a> · 10 am – 7.30 pm, Monday to Saturday · Shipping across India
-            </p>
-          )}
           {data.legal && <p className="ftr__legal">{data.legal}</p>}
         </div>
       </footer>
