@@ -84,8 +84,13 @@ export function mountAnalytics(app, { requireAdmin }) {
   });
 
   // a period: daily visitors / page views, and the top pages, sources, countries and devices
+  // these totals scan the whole visits table, so one result is kept for 10 minutes
+  // (an admin tab left open used to re-run them every minute and used up D1's free daily reads)
   app.get('/api/admin/analytics', requireAdmin, async (c) => {
     const days = Math.max(1, Math.min(365, Number(c.req.query('days')) || 30));
+    const cacheKey = new Request(`https://analytics.cache/summary?days=${days}`);
+    const hit = await caches.default.match(cacheKey).catch(() => null);
+    if (hit) return c.json(await hit.json());
     const today = istDay(Date.now());
     const first = istDay(Date.now() - (days - 1) * 864e5);
     const prevFirst = istDay(Date.now() - (2 * days - 1) * 864e5);
@@ -108,11 +113,13 @@ export function mountAnalytics(app, { requireAdmin }) {
       return { day: d, visitors: r?.visitors || 0, views: r?.views || 0 };
     });
     const t = totals.results?.[0] || {};
-    return c.json({
+    const body = {
       days, series, today: todayRow.results?.[0] || { visitors: 0, views: 0 },
       totals: { visitors: t.visitors || 0, views: t.views || 0, sessions: t.sessions || 0 },
       previous: prev.results?.[0] || { visitors: 0, views: 0 },
       pages: pages.results, referrers: refs.results, countries: countries.results, devices: devices.results,
-    });
+    };
+    c.executionCtx.waitUntil(caches.default.put(cacheKey, new Response(JSON.stringify(body), { headers: { 'Cache-Control': 'max-age=600' } })).catch(() => {}));
+    return c.json(body);
   });
 }

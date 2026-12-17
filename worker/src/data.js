@@ -10,7 +10,12 @@ const mem = new Map();
 const cached = async (key, load) => {
   const hit = mem.get(key);
   if (hit && Date.now() - hit.at < TTL) return structuredClone(hit.value);
-  const value = await load();
+  let value;
+  try { value = await load(); } catch (e) {
+    // database unavailable: keep showing the last copy this Worker had rather than an error page
+    if (hit) return structuredClone(hit.value);
+    throw e;
+  }
   mem.set(key, { at: Date.now(), value });
   return structuredClone(value);
 };

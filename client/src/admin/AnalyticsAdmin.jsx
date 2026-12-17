@@ -3,7 +3,7 @@ import { api } from '../lib/api.js';
 
 /*
   Admin → Visitors: LEON's own statistics (no cookies), refreshed live.
-  - "On the site now" + page views per minute for the last 30 minutes (every 10 s)
+  - "On the site now" + page views per minute for the last 30 minutes (every 30 s)
   - visitors per day for 7 / 30 / 90 days with a hover crosshair (every minute)
   - top pages, where visitors came from, countries and devices
   Google Analytics and Search Console have the full detail; links at the top.
@@ -116,16 +116,16 @@ export default function AnalyticsAdmin({ onAuthError }) {
 
   useEffect(() => {
     let stop = false;
-    const load = () => api.adminAnalytics(days).then((d) => { if (!stop) setData(d); }).catch(fail);
+    const load = () => { if (document.hidden) return; api.adminAnalytics(days).then((d) => { if (!stop) setData(d); }).catch(fail); };
     load();
-    const t = setInterval(load, 60000);
+    const t = setInterval(load, 600000);
     return () => { stop = true; clearInterval(t); };
   }, [days]); // eslint-disable-line
   useEffect(() => {
     let stop = false;
-    const load = () => api.adminLive().then((d) => { if (!stop) setLive(d); }).catch(fail);
+    const load = () => { if (document.hidden) return; api.adminLive().then((d) => { if (!stop) setLive(d); }).catch(fail); };
     load();
-    const t = setInterval(load, 10000);
+    const t = setInterval(load, 30000);
     return () => { stop = true; clearInterval(t); };
   }, []); // eslint-disable-line
 
@@ -146,7 +146,7 @@ export default function AnalyticsAdmin({ onAuthError }) {
         <div className="ad-card an-tile an-tile--live">
           <small><i className="an-pulse" />On the site now</small>
           <b>{live ? n0(live.now) : '…'}</b>
-          <span>updates every 10 seconds</span>
+          <span>updates every 30 seconds</span>
         </div>
         <div className="ad-card an-tile"><small>Visitors today</small><b>{data ? n0(data.today.visitors) : '…'}</b><span>{data ? `${n0(data.today.views)} page views` : ''}</span></div>
         <div className="ad-card an-tile">

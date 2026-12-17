@@ -172,7 +172,7 @@ export default function Admin() {
   useEffect(() => {
     if (!authed) return undefined;
     let stop = false;
-    const load = () => api.adminBadges().then((b) => { if (!stop) setBadges(b); }).catch(() => {});
+    const load = () => { if (document.hidden) return Promise.resolve(); return api.adminBadges().then((b) => { if (!stop) setBadges(b); }).catch(() => {}); };
     // opening Orders or Bags & wish lists counts as having seen what is new there
     if (page === 'orders' || page === 'shoppers') api.badgesSeen(page).then(load).catch(load); else load();
     const t = setInterval(load, 60000);
