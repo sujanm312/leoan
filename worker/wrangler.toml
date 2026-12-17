@@ -1,5 +1,6 @@
 # LEON store on Cloudflare — Worker (API + site), D1 (database), KV (admin uploads), static assets (site + built-in photos)
 name = "leon-store"
+account_id = "1fb19b4c26f2e9fc367dced252d34775"
 main = "src/index.js"
 compatibility_date = "2026-05-01"
 compatibility_flags = ["nodejs_compat"]
@@ -8,8 +9,6 @@ workers_dev = true
 routes = [
   { pattern = "leonrare.com", custom_domain = true },
   { pattern = "www.leonrare.com", custom_domain = true },
-  # old preview address → redirected to leonrare.com (no longer served from the Mac)
-  { pattern = "leonnew.sujanmondal.com/*", zone_name = "sujanmondal.com" },
 ]
 
 [assets]
@@ -20,12 +19,12 @@ run_worker_first = ["/*", "!/assets/*"]   # built JS/CSS come straight from the 
 [[d1_databases]]
 binding = "DB"
 database_name = "leon-store"
-database_id = "e73802cf-0b38-4842-b6a5-b22ab7804d58"
+database_id = "c7a0aaa6-8e80-4cd8-a5fe-9c459fe89006"
 migrations_dir = "migrations"
 
 [[kv_namespaces]]
 binding = "MEDIA"
-id = "c2e8168bd5d14da7bbdc566b788a9c68"
+id = "d3ccb835a69b4c98a53ccb6a8bda56ff"
 
 [observability]
 enabled = true
